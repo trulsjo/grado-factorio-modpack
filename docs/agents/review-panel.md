@@ -21,10 +21,7 @@ running.
   Codex needs `--no-daemon`, or its commands run outside hc.
 - **Clear**: what `panel.py reset` sends to start a new conversation; empty means `/clear`. A clear
   keeps the program and its model: after editing a Command, run `panel.py up --restart`.
-- **max-line-length**, in the frontmatter: 100, the limit `.githooks/pre-commit` holds this
-  repository's Markdown to.
 
-Why each agent and model: the same three, on the same models, as the panels of
-grado-factorio-tools (`gft`), realistic-fusion-refreshed (`rf`) and true-nukes-refreshed (`tn`),
-read from their panel files on 2026-12-24. Truls had this panel added that day to review the stack
-of pull requests #444 to #447.
+The three agents and their commands are those of the panels of grado-factorio-tools (`gft`),
+realistic-fusion-refreshed (`rf`) and true-nukes-refreshed (`tn`), read from their panel files on
+2026-12-24. Truls had this panel added that day to review the stack of pull requests #444 to #447.

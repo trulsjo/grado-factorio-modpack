@@ -110,7 +110,7 @@ parts.
 - **A ticket that waits carries no `ready-for-agent`**, as the shared page's *Blocked by* says.
   On 2026-10-25 #383 was filed with an open blocker and without the label, where the `to-tickets`
   skill's default is the label.
-- **Pull request body**: the shared page's four rules, with no switch turned on here. The
+- **Pull request body**: the shared page's rules, with no switch turned on here. The
   `mattpocock-skills:pr` template is filled with that skill, where the plugin is installed, and
   from the same three headings by hand where it is not. This repository adds to what it
   produces: above its template, a `Closes #<n>` for each ticket the branch resolves, where it
@@ -128,8 +128,9 @@ parts.
   this rule and the one above: the session runs it on the body file before `gh pr create`
   (`docs/agents/pre-pr-review-brief.md`, *Into the pull request*), and
   `.github/workflows/check.yml` runs it on the pull request's body, again when the body is
-  edited. Nothing reads comments or commit messages for it. Whether GitHub closes on a keyword
-  in a code span was not measured.
+  edited. The commit check refuses a closing keyword before an issue reference in a commit
+  message, and nothing reads comments for one. Whether GitHub closes on a keyword in a code
+  span was not measured.
 
 Infer the repo from `git remote -v`; `gh` does this automatically when run inside a clone.
 

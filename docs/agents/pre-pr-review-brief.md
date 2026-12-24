@@ -131,7 +131,7 @@ tooling writes state files where its shell stands, and a command that changes di
 `.mod-cache/` is refused by a hook.
 
 One exception, for the runs that *A script or a recipe that calls git*, in the shared rules
-below, asks for: make their repositories under <scratch>. In a repository you made there for
+below, asks for: make what they need under <scratch>. In a repository you made there for
 those runs you may edit, stage and commit, and run commands from it, since a state file left
 there does no harm. Push nothing from it, and make no such run in any other repository.
 

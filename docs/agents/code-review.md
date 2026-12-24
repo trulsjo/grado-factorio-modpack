@@ -30,7 +30,7 @@ is needed for it.
   before the first turn, the words each turn is sent with, and how the report comes back. That
   page is procedure and states no rule of review.
 - **Reviewer's copy:** none. The reviewer changes no file, in the repository or out of it, but
-  its report and, in the review turn, the repositories it makes under `<scratch>` for the runs
+  its report and, in the review turn, what it makes under `<scratch>` for the runs
   that `code-review-rules.md`'s *A script or a recipe that calls git* asks for.
 - **Further reading:** `GLOSSARY.md`, which holds the terms and the words most of them avoid, and
   [`claim-grades.md`](../../vendor/grado-factorio-tools/docs/claim-grades.md)

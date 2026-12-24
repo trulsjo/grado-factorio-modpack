@@ -139,7 +139,7 @@ condition that does not when one is missing.
 - **After the merge**, when local `main` is fast-forwarded to it, the local branch is deleted
   after `git cherry` shows its commits in `main`, the tickets are seen closed, the brain page and
   journal carry the merge and are staged, and what is still open from the pull request is a
-  ticket or a line in the brain's *Still open*; no commit hash is switched afterwards, by
+  ticket or a line in the brain's *Still open*; no ID switch follows, by <!-- deliberate: id -->
   `issue-tracker.md`'s rule on naming a branch commit (#321).
 
 **A session with no branch is cleared once what it decided is a comment on its ticket**, with

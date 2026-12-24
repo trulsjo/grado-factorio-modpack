@@ -292,9 +292,9 @@ with `&&`, so that a failure stops the create:
 pwsh -NoProfile -File vendor/grado-factorio-tools/scripts/pr-body-check.ps1 <scratch>/body.md && gh pr create --title "<title>" --body-file <scratch>/body.md
 ```
 
-It fails on a commit cited by hash that is not on `main`, and on a closing keyword outside a bare
-`Closes #N` line, wherever either stands, and on the template's headings and markers, as
-`README.md` lists. A failure in the draft is fixed in the draft. One in
-the review's text goes back to the reviewer by a confirmation turn, to reword its report, since
-the body takes the report as it stands. Then the body is built and run through the check again.
-The rules are on `docs/agents/issue-tracker.md`.
+It fails on a commit cited by hash that is not on `main`, on a closing keyword outside a bare
+`Closes #N` line and on an invisible format character, wherever each stands, and on the
+template's headings and markers, as `README.md` lists. A failure in the draft is fixed in the draft.
+One in the review's text goes back to the reviewer by a confirmation turn, to reword its report,
+since the body takes the report as it stands. Then the body is built and run through the check
+again. The rules are on `docs/agents/issue-tracker.md`.

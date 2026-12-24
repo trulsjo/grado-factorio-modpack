@@ -50,6 +50,10 @@
           {
             "type": "command",
             "command": "i=$(cat); case $i in *commit*|*push*) h=\"$CLAUDE_PROJECT_DIR/vendor/grado-factorio-tools/scripts/refuse-git-hook-skip.ps1\"; if [ -f \"$h\" ]; then printf '%s' \"$i\" | pwsh -NoProfile -File \"$h\"; else m='refuse-git-hook-skip: vendor/grado-factorio-tools/scripts/refuse-git-hook-skip.ps1 was not found, so this command was NOT checked by the hook-skip hook. git submodule update --init fetches the script.'; printf '{\"systemMessage\":\"%s\",\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"%s\"}}' \"$m\" \"$m\"; fi;; esac"
+          },
+          {
+            "type": "command",
+            "command": "i=$(cat); case $i in *gh*pr*|*gh*issue*) h=\"$CLAUDE_PROJECT_DIR/vendor/grado-factorio-tools/scripts/refuse-pr-body.ps1\"; if [ -f \"$h\" ]; then printf '%s' \"$i\" | pwsh -NoProfile -File \"$h\" -CheckMarkdown -MaxLineLength 100; else m='refuse-pr-body: vendor/grado-factorio-tools/scripts/refuse-pr-body.ps1 was not found, so this command was NOT checked by the pull request body hook. git submodule update --init fetches the script.'; printf '{\"systemMessage\":\"%s\",\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"%s\"}}' \"$m\" \"$m\"; fi;; esac"
           }
         ]
       }

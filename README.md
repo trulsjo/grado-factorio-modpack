@@ -232,8 +232,8 @@ fails on a commit cited by hash that is not on `main`, on a closing keyword outs
 without the `mattpocock-skills:pr` template's three headings, once each and in order, or without one
 of its four markers under its own heading: `**Before:**` and `**After:**` under `## Evidence`,
 `**Door:**` and `**Blast Radius:**` under `## Merge Danger`. A session runs it on the body file
-before `gh pr create`, and the same workflow runs it on the pull request's body, again when the body
-is edited, with its self-test.
+before `gh pr create`, a session hook, below, runs it again, and the same workflow runs it on the
+pull request's body, again when the body is edited, with its self-test.
 
 Agent sessions also get a hook from `.claude/settings.json`: a shell command that changes
 directory into `.mod-cache/` is refused before it runs, because a session's tooling writes state
@@ -279,13 +279,17 @@ has the measurement of 2026-10-08 that says why. Reading the portal, staging a p
 rest of `gh` pass: `gh release download` is refused. Its header says what it cannot see, and it has
 a `-SelfTest` too.
 
-Four more shared hooks there refuse a shell command before it runs, each from
+Five more shared hooks there refuse a shell command before it runs, each from
 `vendor/grado-factorio-tools/scripts/` and each with its header saying what it refuses and what
 it cannot see: `refuse-python-heredoc.ps1`, Python run from a heredoc;
 `refuse-backtick-substitution.ps1`, a backtick span bash would run as a command;
 `refuse-hanging-bash.ps1`, a Bash command that would hang on its input, a heredoc over 60 lines,
 or on Windows two backslashes in a row, each refusal logged to `.claude/refused-bash.log`, which
-git ignores; and `refuse-git-hook-skip.ps1`, a `git commit` or `git push` with the hooks skipped.
+git ignores; `refuse-git-hook-skip.ps1`, a `git commit` or `git push` with the hooks skipped; and
+`refuse-pr-body.ps1`, a `gh pr create` or `gh pr edit` whose body `pr-body-check.ps1` fails, and a
+`gh pr comment`, `gh issue create` or `gh issue comment` whose body file `markdown-check.ps1 -Body`
+fails. It is wired with `-CheckMarkdown` and `-MaxLineLength 100`, so broken Markdown and a prose
+line over 100 characters are refused in the body file of any of the five.
 A `SessionStart` hook, `warn-skipped-install.ps1`, warns a session whose clone skipped
 `core.hooksPath` or the submodule. Each wired hook's `-SelfTest -Settings .claude/settings.json`
 runs in the pull request check.

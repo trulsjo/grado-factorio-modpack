@@ -170,7 +170,7 @@ path. Send no message: the five lines reach the session as they are. The report 
 sections and no scores. It goes into the pull request's body as it stands, so name a commit of
 the branch by its role, such as "the ticket commit for #N" or "the fix commit", or by its subject
 in quotes, and never by its hash. A commit on `main` may be named by its hash. Quote no closing keyword before an issue
-reference: say "the `Closes` line for #N".
+reference: say "the `Closes` line for #N". Wrap its prose at 100 characters.
 
 ## Findings
 
@@ -213,7 +213,7 @@ refuses is fixed in the draft before the turn is sent. Its output is kept as *Th
 behind a figure* says and handed with the turn:
 
 ```
-pwsh -NoProfile -File vendor/grado-factorio-tools/scripts/pr-body-check.ps1 <scratch>/draft.md > <scratch>/draft-body-check.txt
+pwsh -NoProfile -File vendor/grado-factorio-tools/scripts/pr-body-check.ps1 <scratch>/draft.md -CheckMarkdown -MaxLineLength 100 > <scratch>/draft-body-check.txt
 ```
 
 On PR #431 (2026-11-15) the reviewer ran it on the draft at the second confirmation and raised
@@ -289,12 +289,14 @@ The shared body check runs before the pull request is created (#321), in one com
 with `&&`, so that a failure stops the create:
 
 ```
-pwsh -NoProfile -File vendor/grado-factorio-tools/scripts/pr-body-check.ps1 <scratch>/body.md && gh pr create --title "<title>" --body-file <scratch>/body.md
+pwsh -NoProfile -File vendor/grado-factorio-tools/scripts/pr-body-check.ps1 <scratch>/body.md -CheckMarkdown -MaxLineLength 100 && gh pr create --title "<title>" --body-file <scratch>/body.md
 ```
 
 It fails on a commit cited by hash that is not on `main`, on a closing keyword outside a bare
 `Closes #N` line and on an invisible format character, wherever each stands, and on the
-template's headings and markers, as `README.md` lists. A failure in the draft is fixed in the draft.
+template's headings and markers, as `README.md` lists. Its two switches are the ones the session
+hook passes, which reads the body once more at the create (#436): with them it fails on broken
+Markdown and on a prose line over 100 characters too. A failure in the draft is fixed in the draft.
 One in the review's text goes back to the reviewer by a confirmation turn, to reword its report,
 since the body takes the report as it stands. Then the body is built and run through the check
 again. The rules are on `docs/agents/issue-tracker.md`.

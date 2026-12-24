@@ -114,16 +114,16 @@ parts.
 - **Pull request body**: the shared page's rules. A session's body is held to `-CheckMarkdown` and
   `-MaxLineLength 100` too, by the hook `refuse-pr-body.ps1` in `.claude/settings.json` (#436); the
   workflow turns on no switch. The hook reads the body file of `gh issue create`, `gh issue comment`
-  and `gh pr comment` as well, for its Markdown and its line length. Write the file's path in full:
-  the hook refuses one that holds a variable. The `mattpocock-skills:pr` template is filled with
-  that skill, where the plugin is installed, and
-  from the same three headings by hand where it is not. This repository adds to what it
-  produces: above its template, a `Closes #<n>` for each ticket the branch resolves, where it
-  resolves any; below it, under one heading, the pre-PR review's findings and its confirmation
-  as they stand in the reviewer's report (`docs/agents/pre-pr-review-brief.md`, *Into the pull
-  request*). `scripts/pr-body.ps1` builds the body and refuses a draft without the three
-  headings. `docs/agents/code-review.md` says what else the pull request records once the plugin
-  pass has run.
+  and `gh pr comment` as well, for its Markdown and its line length. Write the file's path in full,
+  as `C:/...` or `/c/...`: the hook refuses one that holds a `$`, a `%`, a backtick or a leading
+  `~`, a Git Bash `/tmp/...` path, which it does not find, and `-`, standard input. The
+  `mattpocock-skills:pr` template is filled with that skill, where the plugin is installed, and from
+  the same three headings by hand where it is not. This repository adds to what it produces: above
+  its template, a `Closes #<n>` for each ticket the branch resolves, where it resolves any; below
+  it, under one heading, the pre-PR review's findings and its confirmation as they stand in the
+  reviewer's report (`docs/agents/pre-pr-review-brief.md`, *Into the pull request*).
+  `scripts/pr-body.ps1` builds the body and refuses a draft without the three headings.
+  `docs/agents/code-review.md` says what else the pull request records once the plugin pass has run.
 - **A branch commit is named as the shared page's *Naming a branch commit* says**, in the body,
   the pull request's comments and the commit messages alike (Truls, 2026-10-19, #321), but for a
   claim the body offers as evidence, which follows that page's *A claim offered as evidence*. A

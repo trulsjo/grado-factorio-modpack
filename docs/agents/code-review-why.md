@@ -161,7 +161,8 @@ not counted again for this page.*
 the fixes needed a second pull request and a rebase of the fix branch. #159 also offered
 running the review unasked once the pull request was open. #151 overtook that: the pre-PR
 review runs before the pull request exists and the plugin pass runs when Truls asks, so what
-can still be running on an open pull request is a plugin pass or a confirmation.
+can still be running on an open pull request is a plugin pass or a confirmation. *Since
+2026-12-24 a review by the panel in* `review-panel.md` *can be running too.*
 
 **The check run is left out** because Truls merged PR #221 on 2026-10-11 with its glossary step
 red, by his own ruling on that pull request, and a rule covering the check run would have

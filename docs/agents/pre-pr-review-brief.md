@@ -133,8 +133,8 @@ tooling writes state files where its shell stands, and a command that changes di
 One exception, for the runs that *A script or a recipe that calls git*, in the shared rules
 below, asks for: make what they need under <scratch>. In a repository you made there for
 those runs, with `git init` or `git clone` and never `git worktree add`, you may edit, stage
-and commit, and run commands from it, since a state file left there does no harm. Push nothing
-from it, and make no such run in any other repository.
+and commit, and run commands from it, since a state file left there does this repository no
+harm. Push nothing from it, and make no such run in any other repository.
 
 You are handed:
 - the diff against `main`: <scratch>/branch.diff. The commit messages are part of the review:

@@ -232,7 +232,7 @@ fails on a commit cited by hash that is not on `main`, on a closing keyword outs
 without the `mattpocock-skills:pr` template's three headings, once each and in order, or without one
 of its four markers under its own heading: `**Before:**` and `**After:**` under `## Evidence`,
 `**Door:**` and `**Blast Radius:**` under `## Merge Danger`. A session runs it on the body file
-before `gh pr create`, a session hook, below, runs it again, and the same workflow runs it on the
+before `gh pr create`, a session hook, below, runs it too, and the same workflow runs it on the
 pull request's body, again when the body is edited, with its self-test.
 
 Agent sessions also get a hook from `.claude/settings.json`: a shell command that changes
@@ -286,10 +286,11 @@ it cannot see: `refuse-python-heredoc.ps1`, Python run from a heredoc;
 `refuse-hanging-bash.ps1`, a Bash command that would hang on its input, a heredoc over 60 lines,
 or on Windows two backslashes in a row, each refusal logged to `.claude/refused-bash.log`, which
 git ignores; `refuse-git-hook-skip.ps1`, a `git commit` or `git push` with the hooks skipped; and
-`refuse-pr-body.ps1`, a `gh pr create` or `gh pr edit` whose body `pr-body-check.ps1` fails, and a
-`gh pr comment`, `gh issue create` or `gh issue comment` whose body file `markdown-check.ps1 -Body`
-fails. It is wired with `-CheckMarkdown` and `-MaxLineLength 100`, so broken Markdown and a prose
-line over 100 characters are refused in the body file of any of the five.
+`refuse-pr-body.ps1`, a `gh pr create` or `gh pr edit` whose body `pr-body-check.ps1` fails or the
+hook cannot read from a file, and a `gh pr comment`, `gh issue create` or `gh issue comment` whose
+body file `markdown-check.ps1 -Body` fails or the hook cannot read. It is wired with
+`-CheckMarkdown`, which refuses broken Markdown in a pull request's body too, and
+`-MaxLineLength 100`, which holds the body file of all five commands.
 A `SessionStart` hook, `warn-skipped-install.ps1`, warns a session whose clone skipped
 `core.hooksPath` or the submodule. Each wired hook's `-SelfTest -Settings .claude/settings.json`
 runs in the pull request check.

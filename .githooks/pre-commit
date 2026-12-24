@@ -6,7 +6,7 @@
 #   (#182);
 # - the staged scripts, hooks and workflows, for a comment line over 100 characters (#211, #378),
 #   by the shared comment-line-check.ps1 (#416), in place of this repository's
-#   header-length-check.ps1, in the form its second example gives;
+#   header-length-check.ps1;
 # - the staged scripts/*.ps1 (#416), written out of the index into a folder under the git
 #   directory: by the shared param-check.ps1, a list parameter never split on commas; by
 #   variable-case-check.ps1, a variable spelt two ways in one scope; by help-check.ps1, a help

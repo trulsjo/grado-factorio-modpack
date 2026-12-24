@@ -10,8 +10,9 @@ Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all o
 the tools submodule at its pin
 ([on GitHub](https://github.com/trulsjo/grado-factorio-tools/blob/main/docs/tracker-conventions.md),
 whose `main` may be ahead of the pin): reading an issue with `--json`, multi-line bodies through
-`--body-file`, searching before filing, blocked-by, closing, and the bar for a follow-up ticket.
-Read it before filing, blocking or closing an issue. What a pull request's body holds is on
+`--body-file`, searching before filing, narrowing a ticket at triage, blocked-by, closing, and the
+bar for a follow-up ticket. Read it before filing, narrowing, blocking or closing an issue. What a
+pull request's body holds is on
 [`pr-body-convention.md`](../../vendor/grado-factorio-tools/docs/pr-body-convention.md)
 ([on GitHub](https://github.com/trulsjo/grado-factorio-tools/blob/main/docs/pr-body-convention.md)),
 and what a ticket's evidence holds on
@@ -120,8 +121,9 @@ parts.
   headings. `docs/agents/code-review.md` says what else the pull request records once the plugin
   pass has run.
 - **A branch commit is named as the shared page's *Naming a branch commit* says**, in the body,
-  the pull request's comments and the commit messages alike (Truls, 2026-10-19, #321). A comment
-  on a check run names the run, whose page records the commit, and says "on the branch tip"
+  the pull request's comments and the commit messages alike (Truls, 2026-10-19, #321), but for a
+  claim the body offers as evidence, which follows that page's *A claim offered as evidence*. A
+  comment on a check run names the run, whose page records the commit, and says "on the branch tip"
   rather than a hash.
 - **A closing line quoted anywhere but a bare `Closes #N` line is reworded**, in the reviewer's
   report too (#321). `vendor/grado-factorio-tools/scripts/pr-body-check.ps1` holds the body to

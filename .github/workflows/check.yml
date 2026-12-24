@@ -60,12 +60,13 @@
 # request that breaks one goes red. Each runs with -Settings .claude/settings.json among the
 # others: the mod-cache hook (#225), and since #414 the download hook, the Python heredoc, the
 # backtick substitution, the hanging Bash call, the skipped git hook and, at SessionStart, the
-# skipped install steps. Each runs the command that file wires for it, so a pull request whose
-# wired command no longer reaches the script goes red; the hanging-Bash one also fails where git
-# does not ignore its refusal log, .claude/refused-bash.log. For the mod-cache hook, on this
-# runner it passed 36 of its 40 cases at tools pin e3b9ba8 and skipped 4, each a Windows way of
-# writing a path (measured 2026-10-12, run 38222599731); with a wrong file name in the wired path
-# the last case failed and so did the check (run 38222794433).
+# skipped install steps; and since #436 the body hook, refuse-pr-body.ps1. Each runs the command
+# that file wires for it, so a pull request whose wired command no longer reaches the script goes
+# red; the hanging-Bash one also fails where git does not ignore its refusal log,
+# .claude/refused-bash.log. For the mod-cache hook, on this runner it passed 36 of its 40 cases at
+# tools pin e3b9ba8 and skipped 4, each a Windows way of writing a path (measured 2026-10-12, run
+# 38222599731); with a wrong file name in the wired path the last case failed and so did the check
+# (run 38222794433).
 #
 # The shared body check, vendor/grado-factorio-tools/scripts/pr-body-check.ps1, runs on the pull
 # request's body (#321), with its self-test among the others: it fails a body that cites a commit
@@ -147,6 +148,7 @@ jobs:
           pwsh -NoProfile -File vendor/grado-factorio-tools/scripts/refuse-backtick-substitution.ps1 -SelfTest -Settings .claude/settings.json
           pwsh -NoProfile -File vendor/grado-factorio-tools/scripts/refuse-hanging-bash.ps1 -SelfTest -Settings .claude/settings.json
           pwsh -NoProfile -File vendor/grado-factorio-tools/scripts/refuse-git-hook-skip.ps1 -SelfTest -Settings .claude/settings.json
+          pwsh -NoProfile -File vendor/grado-factorio-tools/scripts/refuse-pr-body.ps1 -SelfTest -Settings .claude/settings.json
           pwsh -NoProfile -File vendor/grado-factorio-tools/scripts/warn-skipped-install.ps1 -SelfTest -Settings .claude/settings.json
 
       - name: Check the commit messages

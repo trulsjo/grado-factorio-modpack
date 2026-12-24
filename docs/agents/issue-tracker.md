@@ -111,8 +111,12 @@ parts.
 - **A ticket that waits carries no `ready-for-agent`**, as the shared page's *Blocked by* says.
   On 2026-10-25 #383 was filed with an open blocker and without the label, where the `to-tickets`
   skill's default is the label.
-- **Pull request body**: the shared page's rules, with no switch turned on here. The
-  `mattpocock-skills:pr` template is filled with that skill, where the plugin is installed, and
+- **Pull request body**: the shared page's rules. A session's body is held to `-CheckMarkdown` and
+  `-MaxLineLength 100` too, by the hook `refuse-pr-body.ps1` in `.claude/settings.json` (#436); the
+  workflow turns on no switch. The hook reads the body file of `gh issue create`, `gh issue comment`
+  and `gh pr comment` as well, for its Markdown and its line length. Write the file's path in full:
+  the hook refuses one that holds a variable. The `mattpocock-skills:pr` template is filled with
+  that skill, where the plugin is installed, and
   from the same three headings by hand where it is not. This repository adds to what it
   produces: above its template, a `Closes #<n>` for each ticket the branch resolves, where it
   resolves any; below it, under one heading, the pre-PR review's findings and its confirmation
@@ -128,7 +132,7 @@ parts.
 - **A closing line quoted anywhere but a bare `Closes #N` line is reworded**, in the reviewer's
   report too (#321). `vendor/grado-factorio-tools/scripts/pr-body-check.ps1` holds the body to
   this rule and the one above: the session runs it on the body file before `gh pr create`
-  (`docs/agents/pre-pr-review-brief.md`, *Into the pull request*), and
+  (`docs/agents/pre-pr-review-brief.md`, *Into the pull request*), the hook runs it again, and
   `.github/workflows/check.yml` runs it on the pull request's body, again when the body is
   edited. The commit check refuses a closing keyword before an issue reference in a commit
   message, and nothing reads comments for one. Whether GitHub closes on a keyword in a code

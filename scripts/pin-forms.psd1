@@ -52,6 +52,8 @@
         @{ Name = 'hanging-bash-hook-selftest'; From = 'tools'; Script = 'refuse-hanging-bash.ps1'; Args = @('-SelfTest', '-Settings', '.claude/settings.json') }
         @{ Name = 'hook-skip-hook-selftest'; From = 'tools'; Script = 'refuse-git-hook-skip.ps1'; Args = @('-SelfTest', '-Settings', '.claude/settings.json') }
         @{ Name = 'skipped-install-hook-selftest'; From = 'tools'; Script = 'warn-skipped-install.ps1'; Args = @('-SelfTest', '-Settings', '.claude/settings.json') }
+        # Added by #436, which wired it.
+        @{ Name = 'pr-body-hook-selftest'; From = 'tools'; Script = 'refuse-pr-body.ps1'; Args = @('-SelfTest', '-Settings', '.claude/settings.json') }
         # The shared checks #416 runs in place of scripts/glossary-check.ps1 and
         # scripts/header-length-check.ps1, and the four .githooks/pre-commit runs on the staged
         # scripts, here over all of scripts/.

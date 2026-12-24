@@ -132,7 +132,7 @@ parts.
 - **A closing line quoted anywhere but a bare `Closes #N` line is reworded**, in the reviewer's
   report too (#321). `vendor/grado-factorio-tools/scripts/pr-body-check.ps1` holds the body to
   this rule and the one above: the session runs it on the body file before `gh pr create`
-  (`docs/agents/pre-pr-review-brief.md`, *Into the pull request*), the hook runs it again, and
+  (`docs/agents/pre-pr-review-brief.md`, *Into the pull request*), the hook runs it too, and
   `.github/workflows/check.yml` runs it on the pull request's body, again when the body is
   edited. The commit check refuses a closing keyword before an issue reference in a commit
   message, and nothing reads comments for one. Whether GitHub closes on a keyword in a code

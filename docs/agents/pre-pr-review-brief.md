@@ -295,7 +295,7 @@ pwsh -NoProfile -File vendor/grado-factorio-tools/scripts/pr-body-check.ps1 <scr
 It fails on a commit cited by hash that is not on `main`, on a closing keyword outside a bare
 `Closes #N` line and on an invisible format character, wherever each stands, and on the
 template's headings and markers, as `README.md` lists. Its two switches are the ones the session
-hook passes, which reads the body once more at the create (#436): with them it fails on broken
+hook passes, which reads the body before the command runs (#436): with them it fails on broken
 Markdown and on a prose line over 100 characters too. A failure in the draft is fixed in the draft.
 One in the review's text goes back to the reviewer by a confirmation turn, to reword its report,
 since the body takes the report as it stands. Then the body is built and run through the check

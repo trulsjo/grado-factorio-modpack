@@ -539,3 +539,9 @@ check's run on the draft of the pull request's body at a confirmation:
 stood until 2026-12-24, when #438 added that no ID switch follows: <!-- deliberate: id -->
 
 > ticket or a line in the brain's *Still open*.
+
+**The *Reviewer's copy* value**, as it stood until 2026-12-24, when #441 let the reviewer make
+scratch repositories for the runs the shared rules' section on git asks for:
+
+> The reviewer changes no file, in the repository or out of it, but
+> its report.

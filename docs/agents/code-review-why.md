@@ -534,3 +534,8 @@ check's run on the draft of the pull request's body at a confirmation:
 
 > `vendor/grado-factorio-tools/scripts/`, `scripts/mentions.ps1`, and the resolve if an
 > `info.json` changed.
+
+**The end of the *After the merge* bullet**, in the stub's *Where a session is cleared*, as it
+stood until 2026-12-24, when #438 added that no commit hash is switched after a merge:
+
+> ticket or a line in the brain's *Still open*.

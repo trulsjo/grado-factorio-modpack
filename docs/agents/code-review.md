@@ -104,9 +104,9 @@ finding.
 
 **The fixes are one commit, after the ticket commits**, not folded into the commits they repair,
 so the list in the pull request's body can be read against a diff. **In a batch, a ticket that
-edits a file under `.githooks/` is built and committed after the other ticket commits**: git runs
-the hook file on disk, so an edited `pre-commit` or `commit-msg` gates each commit made after the
-edit. Found in PR #437.
+edits a file under `.githooks/` is built and committed after the tickets that edit none, one such
+ticket at a time**: git runs the hook file on disk, so an edited `pre-commit` or `commit-msg` gates
+each commit made after the edit. Found in PR #437.
 
 **A finding in a commit message is fixed by rewording that commit**, since the review runs before
 the first push, while a commit can still be reworded: the commit of fixes cannot repair a

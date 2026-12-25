@@ -12,10 +12,11 @@ value for each of the procedure's parameters, its own steps, and the prose check
 the shared ones. Why, the evidence behind each rule, and what each said before it last changed,
 is in `code-review-why.md`, which a review does not need to load.
 
-**`/code-review` has meant three skills, and this file names two reviews.** **The pre-PR review**
+**`/code-review` has meant three skills, and this file names three reviews.** **The pre-PR review**
 is one fresh subagent on the branch, before a pull request exists. **The plugin pass** is
 `code-review:code-review`, the official plugin: several reviewers, then scorers for the candidate
-findings, and it needs a pull request. "The workflow" below is the plugin pass.
+findings, and it needs a pull request. "The workflow" below is the plugin pass. **The review
+panel** is the agents [`review-panel.md`](review-panel.md) names, on an open pull request.
 `mattpocock-skills:code-review` and the built-in `code-review` are neither. **When an implement
 skill says to close out with `/code-review`, here that means the pre-PR review.** No pull request
 is needed for it.
@@ -125,8 +126,11 @@ in. What the confirmation finds, and each repair, is recorded on the pull reques
 PR #186. What the confirmation finds is repaired and read again, until a read finds nothing new
 (#166).
 
-**The merge is Truls's, so a session's last message says when a plugin pass or a confirmation is
-still running** (#159).
+**A fix of a panel's finding is read by two before the merge** (Truls, 2026-12-25): the panel's
+agent that raised it, and the branch's pre-PR reviewer, continued as after a plugin pass.
+
+**The merge is Truls's, so a session's last message says when a plugin pass, a review by the panel
+or a confirmation is still running** (#159).
 
 ## Where a session is cleared
 

@@ -158,8 +158,8 @@ message says so.
 Nor is the time the tickets are being implemented: which output and which command stand behind
 a figure is known to the session alone, a later session gets another scratch directory, and no
 kept script makes a portal reading, a load's log or a timing again. **A clear before a
-plugin pass costs a fresh reviewer**, handed what step 8 of the procedure says, and it may be
-handed a figure whose raw output is gone.
+plugin pass or a panel's review costs a fresh reviewer**, handed what step 8 of the procedure says,
+and it may be handed a figure whose raw output is gone.
 
 ## The prose checks this repository keeps
 

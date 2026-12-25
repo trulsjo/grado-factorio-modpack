@@ -97,9 +97,9 @@ newly started process says.
 ### The raw output behind a figure
 
 Keep the raw output behind each figure on the branch, in the draft of the pull request's body,
-and in each later fix commit, a fix after the plugin pass included, in `<scratch>`, with the
-command that produced it, as it was run and with any prompt it was given (#234). A figure whose
-raw output is gone is named to the reviewer as missing.
+and in each later fix commit, a fix after the plugin pass or the panel included, in `<scratch>`,
+with the command that produced it, as it was run and with any prompt it was given (#234). A figure
+whose raw output is gone is named to the reviewer as missing.
 
 **A run whose result may become a figure is saved when it runs** (#396), a failing run of
 test-first work included: its output goes to `<scratch>/<name>.out.txt`, with its command on the
@@ -208,11 +208,11 @@ word holds under `## Asked`. On PR #426 (2026-11-14) the reviewer read the ticke
 ## The confirmation turn
 
 Sent to the same subagent, after the fixes are committed. A later fix commit, or a fix to the
-draft, is sent the same way, and so is a fix made after the plugin pass. The turn names the
-branch's commits by their roles, or by position from `HEAD`, as the report does (#321). A
-rewording is the exception: the reviewer runs `git diff <old> <new>`, so the two hashes stand in
-the turn's commands, and its confirmation line names the commit by its role. The first confirmation
-also hands the draft of the pull request's body, `<scratch>/draft.md`, written before it (#273).
+draft, is sent the same way, and so is a fix made after the plugin pass or the panel. The turn names
+the branch's commits by their roles, or by position from `HEAD`, as the report does (#321). A
+rewording is the exception: the reviewer runs `git diff <old> <new>`, so the two hashes stand in the
+turn's commands, and its confirmation line names the commit by its role. The first confirmation also
+hands the draft of the pull request's body, `<scratch>/draft.md`, written before it (#273).
 
 **Before a turn that hands the draft, the shared body check runs on it** (#432), and what it
 refuses is fixed in the draft before the turn is sent. Its output is kept as *The raw output
@@ -238,8 +238,9 @@ review: <scratch>/draft.md, read like the commit messages, with the body check's
 saved command behind each figure the fix or the draft adds, one path each with its figure; or
 nothing.>
 
-Not fixed, and why: <each finding by its number; or none>. <For a fix of a plugin-pass finding,
-which is not one of yours: the finding as the pull request states it; or nothing.>
+Not fixed, and why: <each finding by its number; or none>. <For a fix of a finding of the plugin
+pass or the panel, which is not one of yours: the finding as the pull request or the panel's
+line-up file states it; or nothing.>
 
 Read each fix commit as new diff: against your own finding, and by every rule you reviewed by
 in the first turn. The fix commit's message is read like the rest, and each earlier commit

@@ -116,7 +116,7 @@ entries after the one on the declared line (#16) were never in `CLAUDE.md`: they
   and a session with no branch has a point of its own. The rule is in the same file and why in
   `docs/agents/code-review-why.md`.* *Decided 2026-12-25: not while the review panel or a
   confirmation of its fixes runs either, and the pre-PR reviewer reads those fixes beside the
-  agent that raised the finding. The rules are in the same file.*
+  agent that raised the finding. The rules are in `docs/agents/code-review.md`.*
 - **A catalogue's header gives the day of its portal reading and does not list later notes**
   (2026-10-07, #172). Every portal reading in the file is of that day "except where a later date
   is given inline", which is the wording `Grado_NonChanging.md` already had. A later reading
@@ -290,7 +290,10 @@ entries after the one on the declared line (#16) were never in `CLAUDE.md`: they
   two rules and their scope are on `docs/agents/issue-tracker.md`, as *A commit of
   the branch is named by its role, never by its hash* and *A closing keyword stands in a bare
   `Closes #N` line and nowhere else*. This entry records the ruling here as #320's has its own
-  entry above (Truls, on the pre-PR review of PR #323, #324).
+  entry above (Truls, on the pre-PR review of PR #323, #324). *Decided 2026-12-25: a hash that a
+  posted comment holds stays, the pre-PR review's text may name a commit by its role in its evidence
+  too, and the review panel's combined comment names one by its subject. The first two are on
+  `docs/agents/issue-tracker.md`, the third on `docs/agents/review-panel.md`.*
 - **`PlutoniumEnergy` is out of `Grado_ABC`** (2026-10-20, #330). 39 mods to 38. The first so named,
   a *Choice drop* (`GLOSSARY.md`): Truls's reason is that the pack's nuclear chain is too
   overloaded. It loads, and the recipe name it shares with `Clowns-AngelBob-Nuclear`, whose

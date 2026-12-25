@@ -547,11 +547,15 @@ scratch repositories for the runs the shared rules' section on git asks for:
 > The reviewer changes no file, in the repository or out of it, but
 > its report.
 
-**The reviews the stub names**, in its second paragraph, and **what a session's last message
-says**, in its *The pre-PR review*, as they stood until 2026-12-25, when Truls ruled on the review
-panel in `review-panel.md`:
+**The reviews the stub names**, in its second paragraph, **what a session's last message says**, in
+its *The pre-PR review*, and **what costs a fresh reviewer**, in its *Where a session is cleared*,
+as they stood until 2026-12-25, when Truls ruled on the review panel in `review-panel.md`:
 
 > **`/code-review` has meant three skills, and this file names two reviews.**
 
 > **The merge is Truls's, so a session's last message says when a plugin pass or a confirmation is
 > still running** (#159).
+
+> **A clear before a
+> plugin pass costs a fresh reviewer**, handed what step 8 of the procedure says, and it may be
+> handed a figure whose raw output is gone.

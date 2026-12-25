@@ -24,8 +24,8 @@ running.
 
 **The combined comment names a branch commit by its subject, in quotes, and not by its hash**
 (Truls, 2026-12-25), by [`issue-tracker.md`](issue-tracker.md)'s rule on naming one. The skill
-writes hashes into its post copy, so each is replaced before the comment is posted, and none is
-switched after the merge.
+writes hashes into its post copy and says not to edit it. Here each branch hash in it is replaced by
+hand before the comment is posted, and none is switched after the merge.
 
 The three agents and their commands are those of the panels of grado-factorio-tools (`gft`),
 realistic-fusion-refreshed (`rf`) and true-nukes-refreshed (`tn`), read from their panel files on

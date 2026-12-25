@@ -130,8 +130,8 @@ parts.
   claim the body offers as evidence, which follows that page's *A claim offered as evidence*. A
   comment on a check run names the run, whose page records the commit, and says "on the branch tip"
   rather than a hash. A hash that a posted comment holds all the same stays as posted (Truls,
-  2026-12-25). The pre-PR review's text in a body may name a commit by its role, in its evidence
-  too: *A claim offered as evidence* does not bind how it names one (Truls, 2026-12-25).
+  2026-12-25). The pre-PR review's text in a body may name a commit by its role in its evidence too
+  (Truls, 2026-12-25).
 - **A closing line quoted anywhere but a bare `Closes #N` line is reworded**, in the reviewer's
   report too (#321). `vendor/grado-factorio-tools/scripts/pr-body-check.ps1` holds the body to
   this rule and the one above: the session runs it on the body file before `gh pr create`

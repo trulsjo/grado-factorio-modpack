@@ -1146,3 +1146,10 @@ pull request check hand it:
 
 > predate it. The hook stops the failures growing; `-Range origin/main..HEAD` checks a branch
 > before a push, and `-SelfTest` proves the check can still fail.
+
+**When a pull request is not merged**, under *Conventions*, as it stood until 2026-12-25, when Truls
+ruled that the rule names the review panel too:
+
+> A pull request is not merged while a
+> plugin pass or a confirmation of it runs, and a session is cleared only where
+> `docs/agents/code-review.md` says (#159).

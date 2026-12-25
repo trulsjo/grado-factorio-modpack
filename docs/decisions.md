@@ -114,7 +114,9 @@ entries after the one on the declared line (#16) were never in `CLAUDE.md`: they
   of it runs. The rule is in `docs/agents/code-review.md`.* *Decided 2026-10-13 (#243): the
   time the tickets are being implemented stays outside the points where a session is cleared,
   and a session with no branch has a point of its own. The rule is in the same file and why in
-  `docs/agents/code-review-why.md`.*
+  `docs/agents/code-review-why.md`.* *Decided 2026-12-25: not while the review panel or a
+  confirmation of its fixes runs either, and the pre-PR reviewer reads those fixes beside the
+  agent that raised the finding. The rules are in the same file.*
 - **A catalogue's header gives the day of its portal reading and does not list later notes**
   (2026-10-07, #172). Every portal reading in the file is of that day "except where a later date
   is given inline", which is the wording `Grado_NonChanging.md` already had. A later reading

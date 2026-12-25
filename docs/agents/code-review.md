@@ -26,6 +26,7 @@ is needed for it.
 - **When: before the pull request, and before the branch is first pushed** (Truls, 2026-10-06,
   #151). Every branch with a diff gets it, as the procedure's first step says.
 - **Second pass: `on request`.** The plugin pass is run when Truls asks for it, and not otherwise.
+  The review panel is run on the same terms (Truls, 2026-12-25).
 - **Trigger page:** this page, which `CLAUDE.md` says to load before a review.
 - **Brief template:** [`pre-pr-review-brief.md`](pre-pr-review-brief.md): what a session does
   before the first turn, the words each turn is sent with, and how the report comes back. That
@@ -81,7 +82,8 @@ run without `--comment` still gets the second comment**, which then also says wh
 `code-review-why.md`, *Why the plugin pass reads past the comments this repository posts*.
 
 **A plugin-pass finding the pre-PR review missed gets its class named in the pull request, by the
-session that fixes it**, in one of the procedure's three forms.
+session that fixes it**, in one of the procedure's three forms. So does a panel's finding the
+pre-PR review missed (Truls, 2026-12-25).
 
 ## The pre-PR review
 

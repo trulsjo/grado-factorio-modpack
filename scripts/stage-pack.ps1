@@ -15,7 +15,7 @@
                 game build, and writes the picks to a pin file, <ModsDirectory>.pins.psd1 beside
                 the mods directory: .mod-cache/<Pack>.pins.psd1 by default. A directory named
                 with -ModsDirectory gets its own, so the default one is left alone (#143).
-      fetch     fetch-mods.ps1 there downloads those releases, and only those, into -ModsDirectory.
+      fetch     fetch-mods.ps1 there fetches those releases, and only those, into -ModsDirectory.
       stage     pack-mods.ps1 there zips the pack, and every pack under it in the chain, as
                 <name>_<version>.zip beside them, holding <name>/. The version is read from the
                 pack's info.json; the files are git's tracked set under the pack directory, so an
@@ -68,7 +68,7 @@
     in when it moved the tools from fcbda7d.)
 
     FACTORIO TAKES THE TARGET AS ITS MODS DIRECTORY, on the one run checked (2.0.77 headless,
-    Grado_NonChanging, 2026-09-24, #59). fetch-mods.ps1 keeps its downloaded zips in a .zips
+    Grado_NonChanging, 2026-09-24, #59). fetch-mods.ps1 then kept its downloaded zips in a .zips
     subdirectory, and the game passed over it without a word: no log line, no mod-list.json entry.
     It then enabled every mod it found, and space-age, quality and elevated-rails with them.
 
@@ -238,7 +238,7 @@ function Remove-VersionedCopy {
 }
 
 function Remove-DroppedMod {
-    <#  Remove from $Directory, and from fetch-mods.ps1's download cache in its .zips, every mod not
+    <#  Remove from $Directory, and from the .zips an older fetch-mods.ps1 left in it, every mod not
         named in $Keep: a directory, or a .zip, whose name less any _<x.y.z> is not kept. Other
         dot-entries and other files, such as mod-list.json, stay. A mod whose name differs from a
         kept one only in case is not kept.  #>

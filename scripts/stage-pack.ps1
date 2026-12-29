@@ -15,7 +15,8 @@
                 game build, and writes the picks to a pin file, <ModsDirectory>.pins.psd1 beside
                 the mods directory: .mod-cache/<Pack>.pins.psd1 by default. A directory named
                 with -ModsDirectory gets its own, so the default one is left alone (#143).
-      fetch     fetch-mods.ps1 there fetches those releases, and only those, into -ModsDirectory.
+      fetch     fetch-mods.ps1 there fetches those releases, and only those, into -ModsDirectory,
+                by way of the store its header describes.
       stage     pack-mods.ps1 there zips the pack, and every pack under it in the chain, as
                 <name>_<version>.zip beside them, holding <name>/. The version is read from the
                 pack's info.json; the files are git's tracked set under the pack directory, so an

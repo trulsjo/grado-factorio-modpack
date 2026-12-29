@@ -67,7 +67,7 @@ loads it. The options:
   and the fetch reads it from there; with no `-ModsDirectory` it is
   `.mod-cache/<pack>.pins.psd1`. So staging elsewhere leaves the default one as it was. Factorio
   took a staged directory as its mods directory as it stands, on the one run made: the fetch
-  then left a `.zips` subdirectory there, and the game passed over it without a word - no log
+  of that day left a `.zips` subdirectory there, and the game passed over it without a word - no log
   line, no `mod-list.json` entry (2.0.77 headless, `Grado_NonChanging`, 2026-09-24, #59). The
   game then writes a `mod-list.json` into the directory, enabling every mod it finds there - and
   `space-age`, `quality` and `elevated-rails` too, on an install that owns the expansion. Use one

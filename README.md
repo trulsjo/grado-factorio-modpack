@@ -67,7 +67,7 @@ loads it. The options:
   and the fetch reads it from there; with no `-ModsDirectory` it is
   `.mod-cache/<pack>.pins.psd1`. So staging elsewhere leaves the default one as it was. Factorio
   took a staged directory as its mods directory as it stands, on the one run made: the fetch
-  leaves a `.zips` subdirectory there, and the game passed over it without a word - no log
+  then left a `.zips` subdirectory there, and the game passed over it without a word - no log
   line, no `mod-list.json` entry (2.0.77 headless, `Grado_NonChanging`, 2026-09-24, #59). The
   game then writes a `mod-list.json` into the directory, enabling every mod it finds there - and
   `space-age`, `quality` and `elevated-rails` too, on an install that owns the expansion. Use one
@@ -236,9 +236,10 @@ before `gh pr create`, a session hook, below, runs it too, and the same workflow
 pull request's body, again when the body is edited, with its self-test.
 
 Agent sessions also get a hook from `.claude/settings.json`: a shell command that changes
-directory into `.mod-cache/` is refused before it runs, because a session's tooling writes state
-files where its shell stands. Reading the cache by path is not affected. The hook is the shared
-one, `vendor/grado-factorio-tools/scripts/refuse-cd-into-mod-cache.ps1`. To check it from the
+directory into `.mod-cache/`, or into the default mod store every project shares, is
+refused before it runs, because a session's tooling writes state files where its shell stands.
+Reading either by path is not affected. The hook is the shared one,
+`vendor/grado-factorio-tools/scripts/refuse-cd-into-mod-cache.ps1`. To check it from the
 repository root, in PowerShell: the first is refused with exit 2, the second passes with exit 0.
 
 ```

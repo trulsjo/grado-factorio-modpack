@@ -29,15 +29,15 @@
         "hooks": [
           {
             "type": "command",
-            "command": "i=$(cat); case $i in *mod-cache*) h=\"$CLAUDE_PROJECT_DIR/vendor/grado-factorio-tools/scripts/refuse-cd-into-mod-cache.ps1\"; if [ -f \"$h\" ]; then printf '%s' \"$i\" | pwsh -NoProfile -File \"$h\" -Root \"$CLAUDE_PROJECT_DIR\" -CacheName .mod-cache; else m='refuse-cd-into-mod-cache: vendor/grado-factorio-tools/scripts/refuse-cd-into-mod-cache.ps1 was not found, so this command was NOT checked by the mod-cache hook. git submodule update --init fetches the script.'; printf '{\"systemMessage\":\"%s\",\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"%s\"}}' \"$m\" \"$m\"; fi;; esac"
+            "command": "i=$(cat); case $i in *[Mm][Oo][Dd]-[Cc][Aa][Cc][Hh][Ee]*|*[Mm][Oo][Dd]-[Ss][Tt][Oo][Rr][Ee]*) h=\"$CLAUDE_PROJECT_DIR/vendor/grado-factorio-tools/scripts/refuse-cd-into-mod-cache.ps1\"; if [ -f \"$h\" ]; then printf '%s' \"$i\" | pwsh -NoProfile -File \"$h\" -Root \"$CLAUDE_PROJECT_DIR\" -CacheName .mod-cache; else m='refuse-cd-into-mod-cache: vendor/grado-factorio-tools/scripts/refuse-cd-into-mod-cache.ps1 was not found, so this command was NOT checked by the mod-cache hook. git submodule update --init fetches the script.'; printf '{\"systemMessage\":\"%s\",\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"%s\"}}' \"$m\" \"$m\"; fi;; esac"
           },
           {
             "type": "command",
-            "command": "i=$(cat); case $i in *npm*|*npx*|*pip*|*gem*|*cargo*|*winget*|*choco*|*scoop*|*release*download*|*.exe*|*.msi*|*.zip*|*.tar.gz*|*.tgz*) h=\"$CLAUDE_PROJECT_DIR/vendor/grado-factorio-tools/scripts/ask-before-download.ps1\"; if [ -f \"$h\" ]; then printf '%s' \"$i\" | pwsh -NoProfile -File \"$h\"; else m='ask-before-download: vendor/grado-factorio-tools/scripts/ask-before-download.ps1 was not found, so this command was NOT checked by the download hook. git submodule update --init fetches the script.'; printf '{\"systemMessage\":\"%s\",\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"%s\"}}' \"$m\" \"$m\"; fi;; esac"
+            "command": "i=$(cat); case $i in *[Nn][Pp][Mm]*|*[Nn][Pp][Xx]*|*[Pp][Ii][Pp]*|*[Gg][Ee][Mm]*|*[Cc][Aa][Rr][Gg][Oo]*|*[Ww][Ii][Nn][Gg][Ee][Tt]*|*[Cc][Hh][Oo][Cc][Oo]*|*[Ss][Cc][Oo][Oo][Pp]*|*release*download*|*.[Ee][Xx][Ee]*|*.[Mm][Ss][Ii]*|*.[Zz][Ii][Pp]*|*.[Tt][Aa][Rr].[Gg][Zz]*|*.[Tt][Gg][Zz]*) h=\"$CLAUDE_PROJECT_DIR/vendor/grado-factorio-tools/scripts/ask-before-download.ps1\"; if [ -f \"$h\" ]; then printf '%s' \"$i\" | pwsh -NoProfile -File \"$h\"; else m='ask-before-download: vendor/grado-factorio-tools/scripts/ask-before-download.ps1 was not found, so this command was NOT checked by the download hook. git submodule update --init fetches the script.'; printf '{\"systemMessage\":\"%s\",\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"%s\"}}' \"$m\" \"$m\"; fi;; esac"
           },
           {
             "type": "command",
-            "command": "i=$(cat); case $i in *py*'<<'*) h=\"$CLAUDE_PROJECT_DIR/vendor/grado-factorio-tools/scripts/refuse-python-heredoc.ps1\"; if [ -f \"$h\" ]; then printf '%s' \"$i\" | pwsh -NoProfile -File \"$h\"; else m='refuse-python-heredoc: vendor/grado-factorio-tools/scripts/refuse-python-heredoc.ps1 was not found, so this command was NOT checked by the heredoc hook. git submodule update --init fetches the script.'; printf '{\"systemMessage\":\"%s\",\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"%s\"}}' \"$m\" \"$m\"; fi;; esac"
+            "command": "i=$(cat); case $i in *[Pp][Yy]*'<<'*) h=\"$CLAUDE_PROJECT_DIR/vendor/grado-factorio-tools/scripts/refuse-python-heredoc.ps1\"; if [ -f \"$h\" ]; then printf '%s' \"$i\" | pwsh -NoProfile -File \"$h\"; else m='refuse-python-heredoc: vendor/grado-factorio-tools/scripts/refuse-python-heredoc.ps1 was not found, so this command was NOT checked by the heredoc hook. git submodule update --init fetches the script.'; printf '{\"systemMessage\":\"%s\",\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"%s\"}}' \"$m\" \"$m\"; fi;; esac"
           },
           {
             "type": "command",
@@ -45,7 +45,7 @@
           },
           {
             "type": "command",
-            "command": "i=$(cat); case ${i%%'\"tool_input\"'*} in *'\"tool_name\"'*'\"PowerShell\"'*) exit 0;; esac; c=${i#*'\"tool_input\"'}; case $c in *cat*|*py*|*'<<'*|*'\\\\\\\\\\\\\\\\'*) h=\"$CLAUDE_PROJECT_DIR/vendor/grado-factorio-tools/scripts/refuse-hanging-bash.ps1\"; if [ -f \"$h\" ]; then printf '%s' \"$i\" | pwsh -NoProfile -File \"$h\"; else m='refuse-hanging-bash: vendor/grado-factorio-tools/scripts/refuse-hanging-bash.ps1 was not found, so this command was NOT checked by the hanging-bash hook. git submodule update --init fetches the script.'; printf '{\"systemMessage\":\"%s\",\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"%s\"}}' \"$m\" \"$m\"; fi;; esac"
+            "command": "i=$(cat); case ${i%%'\"tool_input\"'*} in *'\"tool_name\"'*'\"PowerShell\"'*) exit 0;; esac; c=${i#*'\"tool_input\"'}; case $c in *[Cc][Aa][Tt]*|*[Pp][Yy]*|*'<<'*|*'\\\\\\\\\\\\\\\\'*) h=\"$CLAUDE_PROJECT_DIR/vendor/grado-factorio-tools/scripts/refuse-hanging-bash.ps1\"; if [ -f \"$h\" ]; then printf '%s' \"$i\" | pwsh -NoProfile -File \"$h\"; else m='refuse-hanging-bash: vendor/grado-factorio-tools/scripts/refuse-hanging-bash.ps1 was not found, so this command was NOT checked by the hanging-bash hook. git submodule update --init fetches the script.'; printf '{\"systemMessage\":\"%s\",\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"%s\"}}' \"$m\" \"$m\"; fi;; esac"
           },
           {
             "type": "command",
@@ -53,7 +53,7 @@
           },
           {
             "type": "command",
-            "command": "i=$(cat); case $i in *gh*pr*|*gh*issue*) h=\"$CLAUDE_PROJECT_DIR/vendor/grado-factorio-tools/scripts/refuse-pr-body.ps1\"; if [ -f \"$h\" ]; then printf '%s' \"$i\" | pwsh -NoProfile -File \"$h\" -CheckMarkdown -MaxLineLength 100; else m='refuse-pr-body: vendor/grado-factorio-tools/scripts/refuse-pr-body.ps1 was not found, so this command was NOT checked by the pull request body hook. git submodule update --init fetches the script.'; printf '{\"systemMessage\":\"%s\",\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"%s\"}}' \"$m\" \"$m\"; fi;; esac"
+            "command": "i=$(cat); case $i in *[Gg][Hh]*pr*|*[Gg][Hh]*issue*) h=\"$CLAUDE_PROJECT_DIR/vendor/grado-factorio-tools/scripts/refuse-pr-body.ps1\"; if [ -f \"$h\" ]; then printf '%s' \"$i\" | pwsh -NoProfile -File \"$h\" -CheckMarkdown -MaxLineLength 100; else m='refuse-pr-body: vendor/grado-factorio-tools/scripts/refuse-pr-body.ps1 was not found, so this command was NOT checked by the pull request body hook. git submodule update --init fetches the script.'; printf '{\"systemMessage\":\"%s\",\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"%s\"}}' \"$m\" \"$m\"; fi;; esac"
           }
         ]
       }

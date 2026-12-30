@@ -240,6 +240,15 @@ function Get-PackChain {
     @($chain.Values)
 }
 
+function Test-FolderLink {
+    <#  Whether $Item is a symbolic link that leads to no file: one to a folder, or one whose folder
+        is gone, which off Windows is a file here and not a container
+        (trulsjo/grado-factorio-tools#648).  #>
+    param([Parameter(Mandatory)] [IO.FileSystemInfo] $Item)
+
+    $Item.LinkType -eq 'SymbolicLink' -and -not [IO.File]::Exists($Item.ResolveLinkTarget($true).FullName)
+}
+
 function Remove-VersionedCopy {
     <#  Remove every <name>_<x.y.z>.zip and <name>_<x.y.z> directory of one mod from $Directory.
         A neighbour whose name only starts the same, or differs only in case, stays.  #>
@@ -252,17 +261,15 @@ function Remove-VersionedCopy {
 
 function Remove-DroppedMod {
     <#  Remove from $Directory the .zips an older fetch-mods.ps1 left in it, and every mod not named
-        in $Keep: a directory, a link, or a .zip, whose name less any _<x.y.z> is not kept. Other
-        dot-entries and other files that are no symbolic link, such as mod-list.json, stay. A mod
-        whose name differs from a kept one only in case is not kept.  #>
+        in $Keep: a directory, a link to one, or a .zip, whose name less any _<x.y.z> is not kept.
+        Other dot-entries and other files, such as mod-list.json, stay, and so does a link to such
+        a file. A mod whose name differs from a kept one only in case is not kept.  #>
     param([Parameter(Mandatory)] [string] $Directory, [Parameter(Mandatory)] [string[]] $Keep)
 
     $zips = Join-Path $Directory '.zips'
     if (Test-Path -LiteralPath $zips) { Remove-Item -LiteralPath $zips -Recurse -Force }
-    # Off Windows a link whose folder is gone is a file here, not a container
-    # (trulsjo/grado-factorio-tools#648).
     Get-ChildItem -LiteralPath $Directory -Force |
-        Where-Object { $_.Name -notlike '.*' -and ($_.PSIsContainer -or $_.LinkType -eq 'SymbolicLink' -or $_.Extension -eq '.zip') } |
+        Where-Object { $_.Name -notlike '.*' -and ($_.PSIsContainer -or (Test-FolderLink $_) -or $_.Extension -eq '.zip') } |
         Where-Object { ($_.Name -replace '(_\d+\.\d+\.\d+)?(\.zip)?$') -cnotin $Keep } |
         ForEach-Object { Remove-Item -LiteralPath $_.FullName -Recurse -Force }
 }
@@ -341,7 +348,7 @@ function Install-PackZip {
     foreach ($name in $Chain.Name) {
         # -cmatch, as the packer's one-copy rule: Factorio compares mod names case-sensitively.
         $pattern = '^' + [regex]::Escape($name) + '(_\d+\.\d+\.\d+)?$'
-        Get-ChildItem -LiteralPath $ModsDirectory | Where-Object { ($_.PSIsContainer -or $_.LinkType -eq 'SymbolicLink') -and $_.Name -cmatch $pattern } |
+        Get-ChildItem -LiteralPath $ModsDirectory | Where-Object { ($_.PSIsContainer -or (Test-FolderLink $_)) -and $_.Name -cmatch $pattern } |
             ForEach-Object { Remove-Item -LiteralPath $_.FullName -Recurse -Force }
     }
 }
@@ -553,6 +560,17 @@ function Invoke-SelfTest {
             $inStore = { param($to) try { $null = Get-StageTarget -Root (Join-Path $temp 'into') -Pack 'Low' -ModsDirectory $to -StoreDirectory $s; $false } catch { $_.Exception.Message -match 'is in the mod store at' } }
             (& $inStore '') -and (& $inStore $s) -and (& $inStore (Join-Path $s 'mine')) -and -not (& $inStore "$s-beside") -and
                 (@(Get-ChildItem -LiteralPath $s -Force | ForEach-Object Name) -join ',') -eq 'kept' } }
+        # Making a symbolic link on Windows takes administrator rights.
+        if (-not $IsWindows) { @{ Name = 'a symbolic link to a file stays, named as a pack too; one whose folder is gone goes'; Test = {
+            $d = Join-Path $temp 'file-links'
+            New-Item -ItemType Directory -Path $d -Force | Out-Null
+            Set-Content (Join-Path $temp 'settings') 'mine'
+            foreach ($l in 'mod-list.json', 'Low') { New-Item -ItemType SymbolicLink -Path (Join-Path $d $l) -Target (Join-Path $temp 'settings') | Out-Null }
+            foreach ($l in 'Gone', 'Low_0.1.0') { New-Item -ItemType SymbolicLink -Path (Join-Path $d $l) -Target (Join-Path $temp 'no-such-folder') | Out-Null }
+            Remove-DroppedMod -Directory $d -Keep 'Low'
+            Install-PackZip -Chain $low -ModsDirectory $d 6>$null
+            $left = @(Get-ChildItem -LiteralPath $d -Force | ForEach-Object Name)
+            $left.Count -eq 3 -and -not (Compare-Object $left 'mod-list.json', 'Low', 'Low_0.2.0.zip') -and (Get-Content (Join-Path $temp 'settings')) -eq 'mine' } } }
         @{ Name = 'no info.json was modified'; Test = {
             -not (Compare-Object $before @(& $infoHash)) } }
     )
@@ -569,6 +587,7 @@ function Invoke-SelfTest {
     }
     finally { Remove-Item -LiteralPath $temp -Recurse -Force -ErrorAction SilentlyContinue }
     Write-Host ''
+    if ($IsWindows) { Write-Host 'Not run on Windows: the case on symbolic links to files. CI runs it.' }
     if ($failures) { Write-Host "FAILED - self-test: $failures of $($cases.Count) case(s) did not hold."; exit 1 }
     Write-Host "OK - self-test passed: all $($cases.Count) cases."
     exit 0

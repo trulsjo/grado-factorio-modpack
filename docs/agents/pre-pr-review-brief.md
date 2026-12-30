@@ -128,7 +128,7 @@ This review is read-only. Do not edit, stage, commit or push anything, and post 
 GitHub. Do not download or install any program or package: say in the report if you think you
 need one. Run every command from the repository root and name files by path. A session's
 tooling writes state files where its shell stands, and a command that changes directory into
-`.mod-cache/` is refused by a hook.
+`.mod-cache/`, or into the default mod store, is refused by a hook.
 
 One exception, for the runs that *A script or a recipe that calls git*, in the shared rules
 below, asks for: make what they need under <scratch>. In a repository you made there for

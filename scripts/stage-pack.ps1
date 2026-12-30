@@ -34,9 +34,10 @@
     as the mod manager installs them that way.
 
     A MEMBER THE PACK HAS DROPPED IS REMOVED, from the default directory only (#60). Before the
-    fetch, any mod in .mod-cache/<Pack> -- directory or zip, and its zip in .zips -- that is not
-    in the pack's resolved set or its chain goes, so a reused directory never loads a mod the pack
-    no longer has. A -ModsDirectory you name is never pruned: it may be a player's mods directory.
+    fetch, any mod in .mod-cache/<Pack> -- directory or zip, and its zip in the .zips an older
+    fetch-mods.ps1 left -- that is not in the pack's resolved set or its chain goes, so a reused
+    directory never loads a mod the pack no longer has. A -ModsDirectory you name is never pruned:
+    it may be a player's mods directory.
 
     NAMES ARE COMPARED CASE-SENSITIVELY, as Factorio compares them -- on 2.0.77 a zip or directory
     named Alpha holding a mod named alpha is refused "(case sensitive!)" -- and as the portal does,
@@ -69,7 +70,7 @@
     in when it moved the tools from fcbda7d.)
 
     FACTORIO TAKES THE TARGET AS ITS MODS DIRECTORY, on the one run checked (2.0.77 headless,
-    Grado_NonChanging, 2026-09-24, #59). fetch-mods.ps1 then kept its downloaded zips in a .zips
+    Grado_NonChanging, 2026-09-24, #59). The fetch of that day left its zips in a .zips
     subdirectory, and the game passed over it without a word: no log line, no mod-list.json entry.
     It then enabled every mod it found, and space-age, quality and elevated-rails with them.
 

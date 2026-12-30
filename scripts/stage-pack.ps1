@@ -354,7 +354,8 @@ function Install-PackZip {
 }
 
 function Invoke-SelfTest {
-    $temp = Join-Path ([IO.Path]::GetTempPath()) "stage-pack-selftest-$([guid]::NewGuid().ToString('N').Substring(0, 8))"
+    param([Parameter(Mandatory)] [string] $temp)
+
     $root = Join-Path $temp 'repo'
     $mods = Join-Path $temp 'mods'
     $write = {
@@ -400,12 +401,9 @@ function Invoke-SelfTest {
     Set-Content -LiteralPath (Join-Path $lib 'info.json') -Value '{"name":"lib","version":"1.0.0","factorio_version":"2.0"}'
     git -C $lib init --quiet
     git -C $lib add -A
-    # An empty folder of hooks: a global core.hooksPath would run the user's own on this commit.
-    $noHooks = Join-Path $temp 'no-hooks'
-    New-Item -ItemType Directory -Path $noHooks -Force | Out-Null
-    git -C $lib -c user.name=selftest -c user.email=selftest@invalid -c commit.gpgsign=false -c "core.hooksPath=$noHooks" commit --quiet -m 'lib'
+    git -C $lib commit --quiet -m 'lib'
     if ($LASTEXITCODE -ne 0) { throw 'git could not commit the fixture member.' }
-    git -C $lib -c tag.gpgsign=false tag v1.0.0
+    git -C $lib tag v1.0.0
     if ($LASTEXITCODE -ne 0) { throw 'git could not tag the fixture member.' }
     $libPins = Join-Path $temp 'lib.pins.psd1'
     Set-Content -LiteralPath $libPins -Value "@{ Sets = @{ Low = @( @{ Name = 'lib'; Version = '1.0.0'; Git = '$($lib.Replace("'", "''"))' } ) } }"
@@ -603,7 +601,24 @@ if ($SelfTest) {
     # Its repositories are its own, whatever GIT_DIR or another of git's variables says.
     . (Join-Path $TOOLS 'git-environment-lib.ps1')
     $cleared = Clear-GitEnvironment
-    try { Invoke-SelfTest } finally { Restore-GitEnvironment $cleared }
+    # And its git settings: a hook, a filter, an ignore rule or signing of the user's would stop it,
+    # the fetcher's own checkout too. The three paths lead nowhere, as git reads the user's ignore
+    # and attributes files by default even with no setting that names them.
+    $temp = Join-Path ([IO.Path]::GetTempPath()) "stage-pack-selftest-$([guid]::NewGuid().ToString('N').Substring(0, 8))"
+    New-Item -ItemType Directory -Path $temp | Out-Null
+    $none = "$($temp.Replace('\', '/'))/none"
+    $config = Join-Path $temp 'gitconfig'
+    Set-Content -LiteralPath $config -Value "[core]`n hooksPath = `"$none`"`n excludesFile = `"$none`"`n attributesFile = `"$none`"`n[user]`n name = selftest`n email = selftest@invalid"
+    $own = @{ GIT_CONFIG_GLOBAL = $config; GIT_CONFIG_NOSYSTEM = '1'; GIT_ATTR_NOSYSTEM = '1' }
+    $was = @{}
+    foreach ($name in $own.Keys) { $was[$name] = [Environment]::GetEnvironmentVariable($name); [Environment]::SetEnvironmentVariable($name, $own[$name]) }
+    try { Invoke-SelfTest -temp $temp }
+    finally {
+        foreach ($name in $own.Keys) {
+            if ($null -eq $was[$name]) { Remove-Item -LiteralPath "Env:$name" } else { [Environment]::SetEnvironmentVariable($name, $was[$name]) }
+        }
+        Restore-GitEnvironment $cleared
+    }
 }
 if (-not $Pack) { throw 'Name the pack to stage, e.g. Grado_ABC. Or -SelfTest.' }
 

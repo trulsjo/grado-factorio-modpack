@@ -72,7 +72,8 @@ no set links to, and deletes them with `-Remove`.
 
 The options:
 
-- `-ModsDirectory <dir>` puts the set somewhere else, as real copies and not links. It is never
+- `-ModsDirectory <dir>` puts the set somewhere else, as real copies and not links. Naming
+  `.mod-cache/<pack>` itself counts too: its links become real copies. A named directory is never
   pruned: a mod the pack drops stays there until you remove it. The resolver's pin file goes beside
   it, as `<dir>.pins.psd1`, and the fetch reads it from there; with no `-ModsDirectory` it is
   `.mod-cache/<pack>.pins.psd1`. So staging elsewhere leaves the default one as it was. Factorio

@@ -164,8 +164,9 @@ $ErrorActionPreference = 'Stop'
 $ROOT  = Split-Path $PSScriptRoot -Parent
 $TOOLS = Join-Path $ROOT 'vendor/grado-factorio-tools/scripts'
 # The game's own mods and their exact-case rule, shared with the resolver so the two agree (#99).
-# Checked first: a submodule pinned before it, or not initialised, has no game-mods.ps1.
-if (-not (Test-Path -LiteralPath (Join-Path $TOOLS 'game-mods.ps1'))) {
+# Checked first, by the later of the two files: a submodule pinned before it, or not initialised,
+# has no mod-store-lib.ps1.
+if (-not (Test-Path -LiteralPath (Join-Path $TOOLS 'mod-store-lib.ps1'))) {
     throw "The shared tools at $TOOLS are missing or out of date. Run: git submodule update --init"
 }
 . (Join-Path $TOOLS 'game-mods.ps1')

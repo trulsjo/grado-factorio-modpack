@@ -252,13 +252,14 @@ function Remove-VersionedCopy {
 function Remove-DroppedMod {
     <#  Remove from $Directory the .zips an older fetch-mods.ps1 left in it, and every mod not named
         in $Keep: a directory, a link, or a .zip, whose name less any _<x.y.z> is not kept. Other
-        dot-entries and other files, such as mod-list.json, stay. A mod whose name differs from a
-        kept one only in case is not kept.  #>
+        dot-entries and other files that are no symbolic link, such as mod-list.json, stay. A mod
+        whose name differs from a kept one only in case is not kept.  #>
     param([Parameter(Mandatory)] [string] $Directory, [Parameter(Mandatory)] [string[]] $Keep)
 
     $zips = Join-Path $Directory '.zips'
     if (Test-Path -LiteralPath $zips) { Remove-Item -LiteralPath $zips -Recurse -Force }
-    # Off Windows a link whose folder is gone is a file here, not a container (read, not run).
+    # Off Windows a link whose folder is gone is a file here, not a container
+    # (trulsjo/grado-factorio-tools#648).
     Get-ChildItem -LiteralPath $Directory -Force |
         Where-Object { $_.Name -notlike '.*' -and ($_.PSIsContainer -or $_.LinkType -eq 'SymbolicLink' -or $_.Extension -eq '.zip') } |
         Where-Object { ($_.Name -replace '(_\d+\.\d+\.\d+)?(\.zip)?$') -cnotin $Keep } |
@@ -304,7 +305,11 @@ function Install-Member {
     if ($Target.Default) { Remove-DroppedMod -Directory $Target.Directory -Keep @($members.Name; $Chain.Name) }
     foreach ($m in $members) { Remove-VersionedCopy -Directory $Target.Directory -Name $m.Name }
     $fetch = @{ PinFile = $PinFile; Set = $pack; CacheDirectory = $Target.Directory; Link = $Target.Default }
-    if ($StoreDirectory) { $fetch.StoreDirectory = $StoreDirectory }
+    if ($StoreDirectory) {
+        $fetch.StoreDirectory = $StoreDirectory
+        # The fetcher wants a path even for a Git pin, and has no default one without %APPDATA%.
+        $fetch.PlayerDataPath = Join-Path (Split-Path $StoreDirectory) 'no-player-data.json'
+    }
     & (Join-Path $TOOLS 'fetch-mods.ps1') @fetch
 }
 
@@ -372,9 +377,13 @@ function Invoke-SelfTest {
     Set-Content -LiteralPath (Join-Path $lib 'info.json') -Value '{"name":"lib","version":"1.0.0","factorio_version":"2.0"}'
     git -C $lib init --quiet
     git -C $lib add -A
-    git -C $lib -c user.name=selftest -c user.email=selftest@invalid -c commit.gpgsign=false commit --quiet -m 'lib'
+    # An empty folder of hooks: a global core.hooksPath would run the user's own on this commit.
+    $noHooks = Join-Path $temp 'no-hooks'
+    New-Item -ItemType Directory -Path $noHooks -Force | Out-Null
+    git -C $lib -c user.name=selftest -c user.email=selftest@invalid -c commit.gpgsign=false -c "core.hooksPath=$noHooks" commit --quiet -m 'lib'
+    if ($LASTEXITCODE -ne 0) { throw 'git could not commit the fixture member.' }
     git -C $lib -c tag.gpgsign=false tag v1.0.0
-    if ($LASTEXITCODE -ne 0) { throw 'git could not commit and tag the fixture member.' }
+    if ($LASTEXITCODE -ne 0) { throw 'git could not tag the fixture member.' }
     $libPins = Join-Path $temp 'lib.pins.psd1'
     Set-Content -LiteralPath $libPins -Value "@{ Sets = @{ Low = @( @{ Name = 'lib'; Version = '1.0.0'; Git = '$($lib.Replace("'", "''"))' } ) } }"
     $low = @(Get-PackChain -Root $root -Name 'Low')
@@ -542,7 +551,12 @@ function Invoke-SelfTest {
     exit 0
 }
 
-if ($SelfTest) { Invoke-SelfTest }
+if ($SelfTest) {
+    # Its repositories are its own, whatever GIT_DIR or another of git's variables says.
+    . (Join-Path $TOOLS 'git-environment-lib.ps1')
+    $cleared = Clear-GitEnvironment
+    try { Invoke-SelfTest } finally { Restore-GitEnvironment $cleared }
+}
 if (-not $Pack) { throw 'Name the pack to stage, e.g. Grado_ABC. Or -SelfTest.' }
 
 $chain = @(Get-PackChain -Root $ROOT -Name $Pack)

@@ -246,7 +246,7 @@ function Test-FolderLink {
         (trulsjo/grado-factorio-tools#648).  #>
     param([Parameter(Mandatory)] [IO.FileSystemInfo] $Item)
 
-    $Item.LinkType -eq 'SymbolicLink' -and -not [IO.File]::Exists($Item.ResolveLinkTarget($true).FullName)
+    $Item.LinkType -eq 'SymbolicLink'
 }
 
 function Remove-VersionedCopy {

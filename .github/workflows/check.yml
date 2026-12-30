@@ -111,6 +111,13 @@ on:
 permissions:
   contents: read
 
+env:
+  # Keeps pwsh off its startup profile. Processes that start at once can damage it, and a later
+  # start can then die on it, or exit 0 with its script not run; the hooks' self-tests start
+  # several at once. Why, and when this can go: the comment on the same setting in
+  # vendor/grado-factorio-tools/.github/workflows/check.yml (grado-factorio-tools#613).
+  DOTNET_MultiCoreJitMinNumCpus: '65535'
+
 jobs:
   check:
     runs-on: ubuntu-latest

@@ -381,11 +381,11 @@ function Invoke-SelfTest {
     & $write 'Listed' '[{"name":"Listed","version":"0.1.0","factorio_version":"2.0"}]'
     & $write 'Blank' '{"name":"Blank","version":"0.1.0","factorio_version":""}'
     & $write 'Paired' '{"Name":"Other","name":"Paired","version":"0.1.0","factorio_version":"2.0"}'
+    $git = { git @args; if ($LASTEXITCODE -ne 0) { throw "git $args failed; the self-test needs git." } }
     # The shared packer zips git's tracked set, so the fixture packs are tracked, and one file
     # beside them is not.
-    git -C $root init --quiet
-    if ($LASTEXITCODE -ne 0) { throw 'git init failed; the self-test needs git.' }
-    git -C $root add -A
+    & $git -C $root init --quiet
+    & $git -C $root add -A
     Set-Content -LiteralPath (Join-Path $root 'High/notes.txt') -Value 'untracked'
     New-Item -ItemType Directory -Path $mods -Force | Out-Null
     # What a previous stage and a neighbour leave behind.
@@ -399,12 +399,10 @@ function Invoke-SelfTest {
     $store = Join-Path $temp 'store'
     New-Item -ItemType Directory -Path $lib -Force | Out-Null
     Set-Content -LiteralPath (Join-Path $lib 'info.json') -Value '{"name":"lib","version":"1.0.0","factorio_version":"2.0"}'
-    git -C $lib init --quiet
-    git -C $lib add -A
-    git -C $lib commit --quiet -m 'lib'
-    if ($LASTEXITCODE -ne 0) { throw 'git could not commit the fixture member.' }
-    git -C $lib tag v1.0.0
-    if ($LASTEXITCODE -ne 0) { throw 'git could not tag the fixture member.' }
+    & $git -C $lib init --quiet
+    & $git -C $lib add -A
+    & $git -C $lib commit --quiet -m 'lib'
+    & $git -C $lib tag v1.0.0
     $libPins = Join-Path $temp 'lib.pins.psd1'
     Set-Content -LiteralPath $libPins -Value "@{ Sets = @{ Low = @( @{ Name = 'lib'; Version = '1.0.0'; Git = '$($lib.Replace("'", "''"))' } ) } }"
     $low = @(Get-PackChain -Root $root -Name 'Low')
@@ -581,15 +579,12 @@ function Invoke-SelfTest {
 
     $failures = 0
     $n = 0
-    try {
-        foreach ($c in $cases) {
-            $n++
-            $ok = try { [bool] (& $c.Test) } catch { Write-Host "    threw: $($_.Exception.Message)"; $false }
-            Write-Host ("self-test {0}/{1}: {2} -- {3}" -f $n, $cases.Count, $c.Name, $(if ($ok) { 'ok' } else { 'FAILED' }))
-            if (-not $ok) { $failures++ }
-        }
+    foreach ($c in $cases) {
+        $n++
+        $ok = try { [bool] (& $c.Test) } catch { Write-Host "    threw: $($_.Exception.Message)"; $false }
+        Write-Host ("self-test {0}/{1}: {2} -- {3}" -f $n, $cases.Count, $c.Name, $(if ($ok) { 'ok' } else { 'FAILED' }))
+        if (-not $ok) { $failures++ }
     }
-    finally { Remove-Item -LiteralPath $temp -Recurse -Force -ErrorAction SilentlyContinue }
     Write-Host ''
     if ($IsWindows) { Write-Host 'Not run on Windows: the case on symbolic links to files. CI runs it.' }
     if ($failures) { Write-Host "FAILED - self-test: $failures of $($cases.Count) case(s) did not hold."; exit 1 }
@@ -618,6 +613,7 @@ if ($SelfTest) {
             if ($null -eq $was[$name]) { Remove-Item -LiteralPath "Env:$name" } else { [Environment]::SetEnvironmentVariable($name, $was[$name]) }
         }
         Restore-GitEnvironment $cleared
+        Remove-Item -LiteralPath $temp -Recurse -Force -ErrorAction SilentlyContinue
     }
 }
 if (-not $Pack) { throw 'Name the pack to stage, e.g. Grado_ABC. Or -SelfTest.' }

@@ -167,6 +167,7 @@ if (-not (Test-Path -LiteralPath (Join-Path $TOOLS 'game-mods.ps1'))) {
     throw "The shared tools at $TOOLS are missing or out of date. Run: git submodule update --init"
 }
 . (Join-Path $TOOLS 'game-mods.ps1')
+. (Join-Path $TOOLS 'mod-store-lib.ps1')
 
 # For the self-test's reading of the zips; the packing is pack-mods.ps1's.
 Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -279,13 +280,28 @@ function Get-PinFile {
 
 function Get-StageTarget {
     <#  Where a stage goes, as @{ Directory; Default }: .mod-cache/<Pack> under $Root, which is this
-        script's own to prune, or the directory the user named, which is not.  #>
-    param([Parameter(Mandatory)] [string] $Root, [Parameter(Mandatory)] [string] $Pack, [string] $ModsDirectory)
+        script's own to prune, or the directory the user named, which is not. Throws on one in the
+        mod store, by its path or through a link: the fetcher refuses it too, but only after the
+        pin file is written and the default directory pruned.  #>
+    param(
+        [Parameter(Mandatory)] [string] $Root,
+        [Parameter(Mandatory)] [string] $Pack,
+        [string] $ModsDirectory,
+        [string] $StoreDirectory = (Get-DefaultModStore)
+    )
 
     $default = -not $ModsDirectory
     if ($default) { $ModsDirectory = Join-Path $Root ".mod-cache/$Pack" }
     # Absolute, so the zip written through .NET and the moves through PowerShell agree on where.
-    @{ Directory = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($ModsDirectory); Default = $default }
+    $directory = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($ModsDirectory)
+    if ($StoreDirectory) {
+        $end = [IO.Path]::DirectorySeparatorChar
+        $real, $store = $directory, $StoreDirectory | ForEach-Object { "$((Get-RealPath $_).TrimEnd($end))$end" }
+        if ($real.StartsWith($store, ($IsWindows ? [StringComparison]::OrdinalIgnoreCase : [StringComparison]::Ordinal))) {
+            throw "$directory is in the mod store at $StoreDirectory. Nothing was staged; use a directory outside it."
+        }
+    }
+    @{ Directory = $directory; Default = $default }
 }
 
 function Install-Member {
@@ -530,6 +546,13 @@ function Invoke-SelfTest {
             & $stage $t
             (@(Get-ChildItem -LiteralPath $t.Directory -Force | ForEach-Object Name | Sort-Object) -join ',') -eq 'lib,Low_0.2.0.zip' -and
                 @('Gone', 'lib_0.9.0', 'Low' | Where-Object { Test-Path -LiteralPath (Join-Path $kept "$_/sub/a.lua") }).Count -eq 3 } }
+        @{ Name = 'a directory in the mod store is refused, by its path and through a link, and nothing there is touched; one beside it is not'; Test = {
+            $s = Join-Path $temp 'guarded'
+            New-Item -ItemType Directory -Path (Join-Path $s 'kept'), (Join-Path $temp 'into/.mod-cache') -Force | Out-Null
+            New-Item -ItemType ($IsWindows ? 'Junction' : 'SymbolicLink') -Path (Join-Path $temp 'into/.mod-cache/Low') -Target $s | Out-Null
+            $inStore = { param($to) try { $null = Get-StageTarget -Root (Join-Path $temp 'into') -Pack 'Low' -ModsDirectory $to -StoreDirectory $s; $false } catch { $_.Exception.Message -match 'is in the mod store at' } }
+            (& $inStore '') -and (& $inStore $s) -and (& $inStore (Join-Path $s 'mine')) -and -not (& $inStore "$s-beside") -and
+                (@(Get-ChildItem -LiteralPath $s -Force | ForEach-Object Name) -join ',') -eq 'kept' } }
         @{ Name = 'no info.json was modified'; Test = {
             -not (Compare-Object $before @(& $infoHash)) } }
     )

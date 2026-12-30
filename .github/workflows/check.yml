@@ -55,6 +55,10 @@
 # session runs it while it meets a criterion on a newly started process. Its self-test starts a
 # stub in place of Claude Code's executable, so no session is started here.
 #
+# scripts/stage-pack.ps1 (#440) has its self-test among the others and no step of its own: a stage
+# needs the game and the mod portal. The self-test needs neither, and off Windows is where a
+# broken link to a member is a file and not a folder.
+#
 # The session hooks .claude/settings.json wires from vendor/grado-factorio-tools/scripts/ refuse or
 # warn in an agent session and check nothing here, so their self-tests are the one place a pull
 # request that breaks one goes red. Each runs with -Settings .claude/settings.json among the
@@ -148,6 +152,7 @@ jobs:
           pwsh -NoProfile -File scripts/overlap-rows-check.ps1 -SelfTest
           pwsh -NoProfile -File scripts/player-page-check.ps1 -SelfTest
           pwsh -NoProfile -File scripts/member-change-check.ps1 -SelfTest
+          pwsh -NoProfile -File scripts/stage-pack.ps1 -SelfTest
           pwsh -NoProfile -File vendor/grado-factorio-tools/scripts/form-check.ps1 -SelfTest
           pwsh -NoProfile -File vendor/grado-factorio-tools/scripts/refuse-cd-into-mod-cache.ps1 -SelfTest -Settings .claude/settings.json
           pwsh -NoProfile -File vendor/grado-factorio-tools/scripts/ask-before-download.ps1 -SelfTest -Settings .claude/settings.json

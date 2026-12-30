@@ -60,7 +60,8 @@ replaces the old zips and any unpacked directory of a pack, and removes any othe
 `<name>_<version>` copy of a member first. The default target is
 `.mod-cache/<pack>/`, which is git-ignored, and staging there again also removes any mod the pack
 has since dropped, and the `.zips` folder an older fetch left; the command prints the
-`load-harness.ps1` line that loads it.
+`load-harness.ps1` line that loads it. Where `.mod-cache/<pack>` is itself a link to another folder,
+the command refuses, as that folder's own mods would be removed.
 
 The members in `.mod-cache/<pack>/` are links into a mod store that every project on the machine
 shares, which holds one copy of each mod version from each source: on Windows in

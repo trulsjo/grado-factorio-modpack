@@ -46,7 +46,9 @@
     fetch, any mod in .mod-cache/<Pack> -- directory, link or zip -- that is not in the pack's
     resolved set or its chain goes, so a reused directory never loads a mod the pack no longer has.
     So does the whole .zips an older fetch-mods.ps1 left there, which the fetch no longer reads
-    (#440). A -ModsDirectory you name is never pruned: it may be a player's mods directory.
+    (#440). A -ModsDirectory you name is never pruned: it may be a player's mods directory. For the
+    same reason a .mod-cache/<Pack> that is itself a link is refused before anything is written; a
+    .mod-cache that is one is not.
 
     NAMES ARE COMPARED CASE-SENSITIVELY, as Factorio compares them -- on 2.0.77 a zip or directory
     named Alpha holding a mod named alpha is refused "(case sensitive!)" -- and as the portal does,
@@ -289,7 +291,8 @@ function Get-StageTarget {
     <#  Where a stage goes, as @{ Directory; Default }: .mod-cache/<Pack> under $Root, which is this
         script's own to prune, or the directory the user named, which is not. Throws on one in the
         mod store, by its path or through a link: the fetcher refuses it too, but only after the
-        pin file is written and the default directory pruned.  #>
+        pin file is written and the default directory pruned. Throws too where .mod-cache/<Pack>
+        is itself a link: what it leads to is not this script's to prune.  #>
     param(
         [Parameter(Mandatory)] [string] $Root,
         [Parameter(Mandatory)] [string] $Pack,
@@ -307,6 +310,10 @@ function Get-StageTarget {
         if ($real.StartsWith($store, ($IsWindows ? [StringComparison]::OrdinalIgnoreCase : [StringComparison]::Ordinal))) {
             throw "$directory is in the mod store at $StoreDirectory. Nothing was staged; use a directory outside it."
         }
+    }
+    $to = $default ? [IO.DirectoryInfo]::new($directory).LinkTarget : $null
+    if ($to) {
+        throw "$directory is a link, to $to, and a stage there would delete the mods the pack does not have. Nothing was staged; remove the link, or name the directory with -ModsDirectory."
     }
     @{ Directory = $directory; Default = $default }
 }
@@ -556,6 +563,19 @@ function Invoke-SelfTest {
             $inStore = { param($to) try { $null = Get-StageTarget -Root (Join-Path $temp 'into') -Pack 'Low' -ModsDirectory $to -StoreDirectory $s; $false } catch { $_.Exception.Message -match 'is in the mod store at' } }
             (& $inStore '') -and (& $inStore $s) -and (& $inStore (Join-Path $s 'mine')) -and -not (& $inStore "$s-beside") -and
                 (@(Get-ChildItem -LiteralPath $s -Force | ForEach-Object Name) -join ',') -eq 'kept' } }
+        @{ Name = 'a default directory that is itself a link is refused, a broken one too; below a linked .mod-cache, or named, it is not'; Test = {
+            $link = { param($at, $to) New-Item -ItemType ($IsWindows ? 'Junction' : 'SymbolicLink') -Path $at -Target $to | Out-Null }
+            $own, $moved, $gone = 'own', 'moved', 'gone' | ForEach-Object { Join-Path $temp "elsewhere-$_" }
+            New-Item -ItemType Directory -Path $own, (Join-Path $moved 'Low'), $gone, (Join-Path $temp 'redirected/.mod-cache'), (Join-Path $temp 'whole') -Force | Out-Null
+            & $link (Join-Path $temp 'redirected/.mod-cache/Low') $own
+            & $link (Join-Path $temp 'redirected/.mod-cache/Mid') $gone
+            Remove-Item -LiteralPath $gone
+            & $link (Join-Path $temp 'whole/.mod-cache') $moved
+            $isLink = { param($in, $name, $to) try { $null = Get-StageTarget -Root (Join-Path $temp $in) -Pack $name -ModsDirectory $to -StoreDirectory $store; $false } catch { $_.Exception.Message -match 'is a link, to .*elsewhere-(own|gone)' } }
+            $refused = @((& $isLink 'redirected' 'Low'), (& $isLink 'redirected' 'Mid'))
+            $taken = @((Get-StageTarget -Root (Join-Path $temp 'whole') -Pack 'Low' -StoreDirectory $store),
+                (Get-StageTarget -Root (Join-Path $temp 'redirected') -Pack 'Low' -ModsDirectory (Join-Path $temp 'redirected/.mod-cache/Low') -StoreDirectory $store))
+            $refused -notcontains $false -and $taken[0].Default -and -not $taken[1].Default } }
         # Making a symbolic link on Windows takes administrator rights.
         if (-not $IsWindows) { @{ Name = 'a symbolic link to a file stays, named as a pack too; one whose folder is gone goes'; Test = {
             $d = Join-Path $temp 'file-links'

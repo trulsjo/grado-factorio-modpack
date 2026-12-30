@@ -571,6 +571,12 @@ function Invoke-SelfTest {
             Install-PackZip -Chain $low -ModsDirectory $d 6>$null
             $left = @(Get-ChildItem -LiteralPath $d -Force | ForEach-Object Name)
             $left.Count -eq 3 -and -not (Compare-Object $left 'mod-list.json', 'Low', 'Low_0.2.0.zip') -and (Get-Content (Join-Path $temp 'settings')) -eq 'mine' } } }
+        @{ Name = 'a plain file named as a pack, or as a version of it, stays beside the zip'; Test = {
+            $d = Join-Path $temp 'plain'
+            New-Item -ItemType Directory -Path $d -Force | Out-Null
+            foreach ($f in 'Low', 'Low_0.1.0') { Set-Content (Join-Path $d $f) 'x' }
+            Install-PackZip -Chain $low -ModsDirectory $d 6>$null
+            -not (Compare-Object @(Get-ChildItem -LiteralPath $d | ForEach-Object Name) 'Low', 'Low_0.1.0', 'Low_0.2.0.zip') } }
         @{ Name = 'no info.json was modified'; Test = {
             -not (Compare-Object $before @(& $infoHash)) } }
     )

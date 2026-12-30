@@ -15,8 +15,8 @@
                 game build, and writes the picks to a pin file, <ModsDirectory>.pins.psd1 beside
                 the mods directory: .mod-cache/<Pack>.pins.psd1 by default. A directory named
                 with -ModsDirectory gets its own, so the default one is left alone (#143).
-      fetch     fetch-mods.ps1 there fetches those releases, and only those, into -ModsDirectory,
-                by way of the store its header describes.
+      fetch     fetch-mods.ps1 there fetches those releases, and only those, by way of the shared
+                mod store, and fills -ModsDirectory from it, as THE STORE below says.
       stage     pack-mods.ps1 there zips the pack, and every pack under it in the chain, as
                 <name>_<version>.zip beside them, holding <name>/. The version is read from the
                 pack's info.json; the files are git's tracked set under the pack directory, so an
@@ -24,6 +24,15 @@
                 tree is refused.
 
     The result goes to the harness unchanged: load-harness.ps1 <ModsDirectory>, printed at the end.
+
+    THE STORE (#440). fetch-mods.ps1 keeps one copy of a mod version for all the projects on the
+    machine; its header says where, and what a copy is. The default directory, .mod-cache/<Pack>, is
+    filled with links to those copies, so A FILE EDITED IN A LINKED MOD IS EDITED FOR EVERY SET, OF
+    ANY PROJECT, THAT LINKS TO THAT COPY.
+    A directory named with -ModsDirectory gets real copies: it may be a player's own mods directory,
+    where the game could change the store through a link. The packs' zips are real files in both.
+    Removing a link here leaves the store's copy. prune-mod-store.ps1 there lists the copies no set
+    links to, and deletes them with -Remove.
 
     STAGING TWICE IS SAFE. A pack's previous zip or directory in -ModsDirectory -- any version --
     is removed once the new zip is written, so Factorio never has two to choose between: the packer
@@ -34,10 +43,10 @@
     as the mod manager installs them that way.
 
     A MEMBER THE PACK HAS DROPPED IS REMOVED, from the default directory only (#60). Before the
-    fetch, any mod in .mod-cache/<Pack> -- directory or zip, and its zip in the .zips an older
-    fetch-mods.ps1 left -- that is not in the pack's resolved set or its chain goes, so a reused
-    directory never loads a mod the pack no longer has. A -ModsDirectory you name is never pruned:
-    it may be a player's mods directory.
+    fetch, any mod in .mod-cache/<Pack> -- directory, link or zip -- that is not in the pack's
+    resolved set or its chain goes, so a reused directory never loads a mod the pack no longer has.
+    So does the whole .zips an older fetch-mods.ps1 left there, which the fetch no longer reads
+    (#440). A -ModsDirectory you name is never pruned: it may be a player's mods directory.
 
     NAMES ARE COMPARED CASE-SENSITIVELY, as Factorio compares them -- on 2.0.77 a zip or directory
     named Alpha holding a mod named alpha is refused "(case sensitive!)" -- and as the portal does,
@@ -105,11 +114,11 @@
 
 .PARAMETER ModsDirectory
     Where the set goes. Defaults to .mod-cache/<Pack> under the repository root, which is
-    git-ignored, and the only directory pruned of mods the pack has dropped. A directory named
-    here is never pruned. Point it at a Factorio mods directory to install there instead; the
-    pin file then goes beside it, as mods.pins.psd1. One directory per pack: staging a second
-    pack into the same directory leaves the first pack's members there too, which for Grado_ABCX
-    and Grado_ABCS is a set that must never exist.
+    git-ignored, and the only directory pruned of mods the pack has dropped and filled with links.
+    A directory named here is never pruned and gets real copies. Point it at a Factorio mods
+    directory to install there instead; the pin file then goes beside it, as mods.pins.psd1. One
+    directory per pack: staging a second pack into the same directory leaves the first pack's
+    members there too, which for Grado_ABCX and Grado_ABCS is a set that must never exist.
 
 .PARAMETER Build
     The game build to resolve for, e.g. 2.0.77. Defaults to the version of the installed game's
@@ -121,8 +130,9 @@
 .PARAMETER SelfTest
     Prove the staging half can fail and passes what it should, against fixture packs in a temp
     directory. No network, no game, but it needs git and an initialised tools submodule
-    (git submodule update --init): it runs the shared packer and load-harness library, and stops
-    with that command if the submodule is missing. If git runs but cannot initialise the fixture
+    (git submodule update --init): it runs the shared fetcher, on a store in that temp directory,
+    the packer and the load-harness library, and stops with that command if the submodule is
+    missing. If git runs but cannot initialise the fixture
     repository, it stops with "the self-test needs git"; if git is not installed, PowerShell stops
     it first, with its own error naming git.
 
@@ -240,15 +250,17 @@ function Remove-VersionedCopy {
 }
 
 function Remove-DroppedMod {
-    <#  Remove from $Directory, and from the .zips an older fetch-mods.ps1 left in it, every mod not
-        named in $Keep: a directory, or a .zip, whose name less any _<x.y.z> is not kept. Other
+    <#  Remove from $Directory the .zips an older fetch-mods.ps1 left in it, and every mod not named
+        in $Keep: a directory, a link, or a .zip, whose name less any _<x.y.z> is not kept. Other
         dot-entries and other files, such as mod-list.json, stay. A mod whose name differs from a
         kept one only in case is not kept.  #>
     param([Parameter(Mandatory)] [string] $Directory, [Parameter(Mandatory)] [string[]] $Keep)
 
     $zips = Join-Path $Directory '.zips'
-    Get-ChildItem -LiteralPath @($Directory; if (Test-Path -LiteralPath $zips) { $zips }) -Force |
-        Where-Object { $_.Name -notlike '.*' -and ($_.PSIsContainer -or $_.Extension -eq '.zip') } |
+    if (Test-Path -LiteralPath $zips) { Remove-Item -LiteralPath $zips -Recurse -Force }
+    # Off Windows a link whose folder is gone is a file here, not a container (read, not run).
+    Get-ChildItem -LiteralPath $Directory -Force |
+        Where-Object { $_.Name -notlike '.*' -and ($_.PSIsContainer -or $_.LinkType -eq 'SymbolicLink' -or $_.Extension -eq '.zip') } |
         Where-Object { ($_.Name -replace '(_\d+\.\d+\.\d+)?(\.zip)?$') -cnotin $Keep } |
         ForEach-Object { Remove-Item -LiteralPath $_.FullName -Recurse -Force }
 }
@@ -264,6 +276,38 @@ function Get-PinFile {
     $ModsDirectory.TrimEnd('\', '/') + '.pins.psd1'
 }
 
+function Get-StageTarget {
+    <#  Where a stage goes, as @{ Directory; Default }: .mod-cache/<Pack> under $Root, which is this
+        script's own to prune, or the directory the user named, which is not.  #>
+    param([Parameter(Mandatory)] [string] $Root, [Parameter(Mandatory)] [string] $Pack, [string] $ModsDirectory)
+
+    $default = -not $ModsDirectory
+    if ($default) { $ModsDirectory = Join-Path $Root ".mod-cache/$Pack" }
+    # Absolute, so the zip written through .NET and the moves through PowerShell agree on where.
+    @{ Directory = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($ModsDirectory); Default = $default }
+}
+
+function Install-Member {
+    <#  Fill $Target with the members $PinFile pins for the pack, by fetch-mods.ps1. The pack's
+        chain, $Chain, is kept too where the default directory is pruned. $StoreDirectory is for the
+        self-test, which never uses the real store.  #>
+    param(
+        [Parameter(Mandatory)] [hashtable] $Target,
+        [Parameter(Mandatory)] [string] $PinFile,
+        [Parameter(Mandatory)] [hashtable[]] $Chain,
+        [string] $StoreDirectory
+    )
+
+    $pack = $Chain[0].Name
+    New-Item -ItemType Directory -Path $Target.Directory -Force | Out-Null
+    $members = @((Import-PowerShellDataFile -LiteralPath $PinFile).Sets[$pack])
+    if ($Target.Default) { Remove-DroppedMod -Directory $Target.Directory -Keep @($members.Name; $Chain.Name) }
+    foreach ($m in $members) { Remove-VersionedCopy -Directory $Target.Directory -Name $m.Name }
+    $fetch = @{ PinFile = $PinFile; Set = $pack; CacheDirectory = $Target.Directory; Link = $Target.Default }
+    if ($StoreDirectory) { $fetch.StoreDirectory = $StoreDirectory }
+    & (Join-Path $TOOLS 'fetch-mods.ps1') @fetch
+}
+
 function Install-PackZip {
     <#  Zip each pack into $ModsDirectory with the shared packer, pack-mods.ps1, which also deletes
         each pack's other <name>_<x.y.z>.zip there. It leaves directories alone, so an unpacked
@@ -276,7 +320,7 @@ function Install-PackZip {
     foreach ($name in $Chain.Name) {
         # -cmatch, as the packer's one-copy rule: Factorio compares mod names case-sensitively.
         $pattern = '^' + [regex]::Escape($name) + '(_\d+\.\d+\.\d+)?$'
-        Get-ChildItem -LiteralPath $ModsDirectory -Directory | Where-Object { $_.Name -cmatch $pattern } |
+        Get-ChildItem -LiteralPath $ModsDirectory | Where-Object { ($_.PSIsContainer -or $_.LinkType -eq 'SymbolicLink') -and $_.Name -cmatch $pattern } |
             ForEach-Object { Remove-Item -LiteralPath $_.FullName -Recurse -Force }
     }
 }
@@ -320,6 +364,24 @@ function Invoke-SelfTest {
     New-Item -ItemType Directory -Path (Join-Path $mods 'Mid'), (Join-Path $mods 'Mid_0.0.8') -Force | Out-Null
     Set-Content (Join-Path $mods 'Mid/info.json') '{"name":"Mid","version":"0.0.1"}'
     Set-Content (Join-Path $mods 'MidX_0.1.0.zip') 'a neighbour'
+    # The one member of the pack Low, in a git repository of its own: a pin with a Git source needs
+    # no portal. Its store is in $temp, never the real one.
+    $lib = Join-Path $temp 'lib-source'
+    $store = Join-Path $temp 'store'
+    New-Item -ItemType Directory -Path $lib -Force | Out-Null
+    Set-Content -LiteralPath (Join-Path $lib 'info.json') -Value '{"name":"lib","version":"1.0.0","factorio_version":"2.0"}'
+    git -C $lib init --quiet
+    git -C $lib add -A
+    git -C $lib -c user.name=selftest -c user.email=selftest@invalid -c commit.gpgsign=false commit --quiet -m 'lib'
+    git -C $lib -c tag.gpgsign=false tag v1.0.0
+    if ($LASTEXITCODE -ne 0) { throw 'git could not commit and tag the fixture member.' }
+    $libPins = Join-Path $temp 'lib.pins.psd1'
+    Set-Content -LiteralPath $libPins -Value "@{ Sets = @{ Low = @( @{ Name = 'lib'; Version = '1.0.0'; Git = '$($lib.Replace("'", "''"))' } ) } }"
+    $low = @(Get-PackChain -Root $root -Name 'Low')
+    # A stage of Low, as the script's end makes it once the resolve has written the pin file.
+    $stage = { param($target) Install-Member -Target $target -PinFile $libPins -Chain $low -StoreDirectory $store 6>$null; Install-PackZip -Chain $low -ModsDirectory $target.Directory 6>$null }
+    $linkOf = { param($directory, $name) (Get-Item -LiteralPath (Join-Path $directory $name) -Force).LinkType }
+
     # info.json only, since git keeps its own files under $root/.git now.
     $infoHash = { Get-ChildItem -LiteralPath $root -Recurse -File -Filter info.json | Get-FileHash | ForEach-Object Hash }
     $before = @(& $infoHash)
@@ -371,13 +433,11 @@ function Invoke-SelfTest {
             (@(Get-ChildItem -LiteralPath $d | ForEach-Object Name | Sort-Object) -join ',') -eq 'flib,flibX_1.0.0.zip' } }
         @{ Name = 'a mod the pack has dropped goes, in every shape; members, packs and non-mods stay'; Test = {
             $d = Join-Path $temp 'dropped'
-            New-Item -ItemType Directory -Path (Join-Path $d 'flib'), (Join-Path $d 'Gone'), (Join-Path $d 'Gone_0.9.0'), (Join-Path $d '.zips') -Force | Out-Null
+            New-Item -ItemType Directory -Path (Join-Path $d 'flib'), (Join-Path $d 'Gone'), (Join-Path $d 'Gone_0.9.0') -Force | Out-Null
             'x' | Set-Content (Join-Path $d 'Gone_1.0.0.zip'); 'x' | Set-Content (Join-Path $d 'Mid_0.1.0.zip')
             'x' | Set-Content (Join-Path $d 'Some_Mod_2.0.1.zip'); '{}' | Set-Content (Join-Path $d 'mod-list.json')
-            'x' | Set-Content (Join-Path $d '.zips/Gone_1.0.0.zip'); 'x' | Set-Content (Join-Path $d '.zips/flib_0.16.5.zip')
             Remove-DroppedMod -Directory $d -Keep 'flib', 'Some_Mod', 'Mid'
-            (@(Get-ChildItem -LiteralPath $d -Force | ForEach-Object Name | Sort-Object) -join ',') -eq '.zips,flib,Mid_0.1.0.zip,mod-list.json,Some_Mod_2.0.1.zip' -and
-                (@(Get-ChildItem -LiteralPath (Join-Path $d '.zips') | ForEach-Object Name) -join ',') -eq 'flib_0.16.5.zip' } }
+            (@(Get-ChildItem -LiteralPath $d -Force | ForEach-Object Name | Sort-Object) -join ',') -eq 'flib,Mid_0.1.0.zip,mod-list.json,Some_Mod_2.0.1.zip' } }
         # Names differing only in case are two mods to Factorio, so each step is case-sensitive.
         # Distinct versions, since NTFS would take Flib_1.0.0.zip and flib_1.0.0.zip as one file.
         @{ Name = 'a member''s versioned copies go; a case-only neighbour''s stay'; Test = {
@@ -388,12 +448,10 @@ function Invoke-SelfTest {
             (@(Get-ChildItem -LiteralPath $d | ForEach-Object Name | Sort-Object) -join ',') -eq 'Flib_0.9.0,Flib_1.0.0.zip' } }
         @{ Name = 'a dropped mod whose name differs from a kept one only in case goes'; Test = {
             $d = Join-Path $temp 'dropped-case'
-            New-Item -ItemType Directory -Path (Join-Path $d 'flib'), (Join-Path $d '.zips') -Force | Out-Null
-            'x' | Set-Content (Join-Path $d 'Flib_1.0.0.zip'); 'x' | Set-Content (Join-Path $d '.zips/Flib_1.0.0.zip')
-            'x' | Set-Content (Join-Path $d '.zips/flib_0.16.5.zip')
+            New-Item -ItemType Directory -Path (Join-Path $d 'flib') -Force | Out-Null
+            'x' | Set-Content (Join-Path $d 'Flib_1.0.0.zip')
             Remove-DroppedMod -Directory $d -Keep 'flib'
-            (@(Get-ChildItem -LiteralPath $d -Force | ForEach-Object Name | Sort-Object) -join ',') -eq '.zips,flib' -and
-                (@(Get-ChildItem -LiteralPath (Join-Path $d '.zips') | ForEach-Object Name) -join ',') -eq 'flib_0.16.5.zip' } }
+            (@(Get-ChildItem -LiteralPath $d -Force | ForEach-Object Name | Sort-Object) -join ',') -eq 'flib' } }
         @{ Name = 'the zip is named from info.json and holds <name>/info.json; an untracked file is reported and left out'; Test = {
             Install-PackZip -Chain (Get-PackChain -Root $root -Name 'High')[0] -ModsDirectory $mods -WarningVariable w -WarningAction SilentlyContinue 6>$null
             $a = [IO.Compression.ZipFile]::OpenRead((Join-Path $mods 'High_1.4.2.zip'))
@@ -426,6 +484,43 @@ function Invoke-SelfTest {
             $pin = Get-PinFile -Root $root -Pack 'High' -ModsDirectory "$named/"
             Set-Content -LiteralPath $pin -Value 'written by the resolve'
             $pin -eq "$named.pins.psd1" -and (Get-FileHash -LiteralPath $default).Hash -eq $was } }
+        @{ Name = 'the default directory is staged with links into the store, in place of a real copy too, and its pack zip is a real file'; Test = {
+            $t = Get-StageTarget -Root (Join-Path $temp 'linked') -Pack 'Low'
+            New-Item -ItemType Directory -Path (Join-Path $t.Directory 'lib') -Force | Out-Null
+            Set-Content (Join-Path $t.Directory 'lib/info.json') '{"name":"lib","version":"1.0.0"}'
+            & $stage $t
+            $to = [string] (Get-Item -LiteralPath (Join-Path $t.Directory 'lib')).Target
+            (& $linkOf $t.Directory 'lib') -and $to.StartsWith($store) -and
+                (Test-Path -LiteralPath (Join-Path $t.Directory 'lib/info.json')) -and
+                (Test-Path -LiteralPath (Join-Path $t.Directory 'Low_0.2.0.zip')) -and -not (& $linkOf $t.Directory 'Low_0.2.0.zip') } }
+        @{ Name = 'a directory the user names gets real copies and no link, is not pruned, and keeps its .zips'; Test = {
+            $t = Get-StageTarget -Root (Join-Path $temp 'unused') -Pack 'Low' -ModsDirectory (Join-Path $temp 'named')
+            New-Item -ItemType Directory -Path (Join-Path $t.Directory '.zips'), (Join-Path $t.Directory 'Mine') -Force | Out-Null
+            'x' | Set-Content (Join-Path $t.Directory '.zips/lib_0.9.0.zip')
+            & $stage $t
+            (@(Get-ChildItem -LiteralPath $t.Directory -Force | ForEach-Object Name | Sort-Object) -join ',') -eq '.zips,lib,Low_0.2.0.zip,Mine' -and
+                -not (Get-ChildItem -LiteralPath $t.Directory -Force | Where-Object LinkType) -and
+                (Test-Path -LiteralPath (Join-Path $t.Directory 'lib/info.json')) -and
+                (Test-Path -LiteralPath (Join-Path $t.Directory '.zips/lib_0.9.0.zip')) } }
+        @{ Name = 'staging the default directory leaves no .zips there'; Test = {
+            $t = Get-StageTarget -Root (Join-Path $temp 'zips') -Pack 'Low'
+            New-Item -ItemType Directory -Path (Join-Path $t.Directory '.zips') -Force | Out-Null
+            'x' | Set-Content (Join-Path $t.Directory '.zips/lib_1.0.0.zip')
+            & $stage $t
+            (@(Get-ChildItem -LiteralPath $t.Directory -Force | ForEach-Object Name | Sort-Object) -join ',') -eq 'lib,Low_0.2.0.zip' } }
+        @{ Name = 'removing a dropped member, a versioned copy or a pack''s old directory that is a link, a broken one too, leaves the store whole'; Test = {
+            $t = Get-StageTarget -Root (Join-Path $temp 'links') -Pack 'Low'
+            New-Item -ItemType Directory -Path $t.Directory -Force | Out-Null
+            $kept = Join-Path $temp 'linked-to'
+            foreach ($m in 'Gone', 'lib_0.9.0', 'Low', 'Broken', 'lib_0.8.0', 'Low_0.1.0') {
+                New-Item -ItemType Directory -Path (Join-Path $kept "$m/sub") -Force | Out-Null
+                'x' | Set-Content (Join-Path $kept "$m/sub/a.lua")
+                New-Item -ItemType ($IsWindows ? 'Junction' : 'SymbolicLink') -Path (Join-Path $t.Directory $m) -Target (Join-Path $kept $m) | Out-Null
+            }
+            foreach ($m in 'Broken', 'lib_0.8.0', 'Low_0.1.0') { Remove-Item -LiteralPath (Join-Path $kept $m) -Recurse -Force }
+            & $stage $t
+            (@(Get-ChildItem -LiteralPath $t.Directory -Force | ForEach-Object Name | Sort-Object) -join ',') -eq 'lib,Low_0.2.0.zip' -and
+                @('Gone', 'lib_0.9.0', 'Low' | Where-Object { Test-Path -LiteralPath (Join-Path $kept "$_/sub/a.lua") }).Count -eq 3 } }
         @{ Name = 'no info.json was modified'; Test = {
             -not (Compare-Object $before @(& $infoHash)) } }
     )
@@ -454,11 +549,8 @@ $chain = @(Get-PackChain -Root $ROOT -Name $Pack)
 $line = $chain[0].Info.factorio_version
 $offLine = @($chain | Where-Object { $_.Info.factorio_version -ne $line } | ForEach-Object { "$($_.Name) ($($_.Info.factorio_version))" })
 if ($offLine) { throw "$Pack declares factorio_version $line, but packs under it do not: $($offLine -join ', ')." }
-# Only the default directory is pruned: a directory the user names may hold mods of their own.
-$prune = -not $ModsDirectory
-if ($prune) { $ModsDirectory = Join-Path $ROOT ".mod-cache/$Pack" }
-# Absolute once, so the zip written through .NET and the moves through PowerShell agree on where.
-$ModsDirectory = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($ModsDirectory)
+$target = Get-StageTarget -Root $ROOT -Pack $Pack -ModsDirectory $ModsDirectory
+$ModsDirectory = $target.Directory
 if (-not $Build) {
     . (Join-Path $TOOLS 'load-harness-lib.ps1')
     $data = Get-FactorioDataDirectory -FactorioExe (Resolve-FactorioExe -Path $FactorioExe)
@@ -480,11 +572,7 @@ try { & (Join-Path $TOOLS 'resolve-modpack.ps1') -Line $line -Build $Build -PinF
 catch { Write-Host "  $($_.Exception.Message)"; $global:LASTEXITCODE = 1 }
 if ($LASTEXITCODE) { Write-Host ''; Write-Host "FAILED - $Pack did not resolve on $Build; nothing fetched or staged."; exit 1 }
 
-New-Item -ItemType Directory -Path $ModsDirectory -Force | Out-Null
-$members = @((Import-PowerShellDataFile -LiteralPath $pinFile).Sets[$Pack])
-if ($prune) { Remove-DroppedMod -Directory $ModsDirectory -Keep @($members.Name; $chain | ForEach-Object Name) }
-foreach ($m in $members) { Remove-VersionedCopy -Directory $ModsDirectory -Name $m.Name }
-try { & (Join-Path $TOOLS 'fetch-mods.ps1') -PinFile $pinFile -Set $Pack -CacheDirectory $ModsDirectory }
+try { Install-Member -Target $target -PinFile $pinFile -Chain $chain }
 catch { Write-Host "  $($_.Exception.Message)"; Write-Host ''; Write-Host "FAILED - the members of $Pack could not all be fetched; the packs were not staged."; exit 1 }
 
 try { Install-PackZip -Chain $chain -ModsDirectory $ModsDirectory }

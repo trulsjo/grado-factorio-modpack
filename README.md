@@ -59,11 +59,22 @@ untracked file it leaves out - a git-ignored one is left out without a word. Sta
 replaces the old zips and any unpacked directory of a pack, and removes any other
 `<name>_<version>` copy of a member first. The default target is
 `.mod-cache/<pack>/`, which is git-ignored, and staging there again also removes any mod the pack
-has since dropped; the command prints the `load-harness.ps1` line that
-loads it. The options:
+has since dropped, and the `.zips` folder an older fetch left; the command prints the
+`load-harness.ps1` line that loads it.
 
-- `-ModsDirectory <dir>` puts the set somewhere else, and is never pruned: a mod the pack drops
-  stays there until you remove it. The resolver's pin file goes beside it, as `<dir>.pins.psd1`,
+The members in `.mod-cache/<pack>/` are links into a mod store that every project on the machine
+shares, which holds one copy of each mod version from each source: on Windows in
+`%LOCALAPPDATA%\grado-factorio-tools\mod-store`, elsewhere in
+`~/.local/share/grado-factorio-tools/mod-store`. **A file edited in a linked mod is edited for every
+project that links to that copy.** The pack zips beside the links are real files. Removing a link
+leaves the store's copy; `vendor/grado-factorio-tools/scripts/prune-mod-store.ps1` lists the copies
+no set links to, and deletes them with `-Remove`.
+
+The options:
+
+- `-ModsDirectory <dir>` puts the set somewhere else, as real copies and not links, since it may be
+  a player's own mods folder. It is never pruned: a mod the pack drops stays there until you remove
+  it. The resolver's pin file goes beside it, as `<dir>.pins.psd1`,
   and the fetch reads it from there; with no `-ModsDirectory` it is
   `.mod-cache/<pack>.pins.psd1`. So staging elsewhere leaves the default one as it was. Factorio
   took a staged directory as its mods directory as it stands, on the one run made: the fetch

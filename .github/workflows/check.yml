@@ -56,8 +56,8 @@
 # stub in place of Claude Code's executable, so no session is started here.
 #
 # scripts/stage-pack.ps1 (#440) has its self-test among the others and no step of its own: a stage
-# needs the game and the mod portal. The self-test needs neither, and off Windows is where a
-# broken link to a member is a file and not a folder.
+# needs the mod portal. The self-test needs neither the portal nor the game, and off Windows is
+# where a broken link to a member is a file and not a folder.
 #
 # The session hooks .claude/settings.json wires from vendor/grado-factorio-tools/scripts/ refuse or
 # warn in an agent session and check nothing here, so their self-tests are the one place a pull
